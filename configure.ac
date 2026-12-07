@@ -156,6 +156,6 @@ CPPFLAGS="$CPPFLAGS "'-DPLUGINDIR=\"$(G15DAEMON_PLUGIN_DIR)\"'
 
 CPPFLAGS="$CPPFLAGS "'-I$(includedir)'
 
-AC_CONFIG_FILES([Makefile g15daemon/Makefile libg15daemon_client/Makefile plugins/Makefile])
+AC_CONFIG_FILES([Makefile g15daemon/Makefile libg15daemon_client/Makefile plugins/Makefile tests/units/Makefile])
 
 AC_OUTPUT

@@ -1,6 +1,6 @@
 LLIBDIR=@LIBDIR@
 
-SUBDIRS =  libg15daemon_client g15daemon plugins
+SUBDIRS =  libg15daemon_client g15daemon plugins tests/units
 AM_CFLAGS =  -I$(top_srcdir)/libg15daemon_client -I$(top_srcdir)/g15daemon
 
 EXTRA_DIST = contrib Documentation README.usage FAQ LICENSE images README.Linux README.FreeBSD README.Solaris

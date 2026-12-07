@@ -15,3 +15,7 @@ stamp-h1
 g15daemon/g15daemon
 g15daemon/g15daemontest
 /CLAUDE.md
+.dirstamp
+tests/units/foreground
+*.log
+*.trs

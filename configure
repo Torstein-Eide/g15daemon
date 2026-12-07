@@ -15324,7 +15324,7 @@ CPPFLAGS="$CPPFLAGS "'-DPLUGINDIR=\"$(G15DAEMON_PLUGIN_DIR)\"'
 
 CPPFLAGS="$CPPFLAGS "'-I$(includedir)'
 
-ac_config_files="$ac_config_files Makefile g15daemon/Makefile libg15daemon_client/Makefile plugins/Makefile"
+ac_config_files="$ac_config_files Makefile g15daemon/Makefile libg15daemon_client/Makefile plugins/Makefile tests/units/Makefile"
 
 
 cat >confcache <<\_ACEOF
@@ -16366,6 +16366,7 @@ do
     "g15daemon/Makefile") CONFIG_FILES="$CONFIG_FILES g15daemon/Makefile" ;;
     "libg15daemon_client/Makefile") CONFIG_FILES="$CONFIG_FILES libg15daemon_client/Makefile" ;;
     "plugins/Makefile") CONFIG_FILES="$CONFIG_FILES plugins/Makefile" ;;
+    "tests/units/Makefile") CONFIG_FILES="$CONFIG_FILES tests/units/Makefile" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;
   esac
