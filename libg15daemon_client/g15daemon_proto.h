@@ -82,4 +82,18 @@ static inline enum g15proto_cmd g15proto_decode_cmd(unsigned char byte, unsigned
 	return G15PROTO_CMD_NONE;
 }
 
+/* WBMP header at the start of a 'W' frame: type, fixheader, then width
+ * and height as multi-byte integers (7 bits per byte, high bit = more).
+ * Only a 2-byte width is read. Returns the header length. */
+static inline unsigned int g15proto_wbmp_header(const unsigned char *buf, unsigned int *width, unsigned int *height) {
+	if(buf[2] & 0x80) {
+		*width = ((buf[2] & 0x7f) << 7) | buf[3];
+		*height = buf[4];
+		return 5;
+	}
+	*width = buf[2];
+	*height = buf[3];
+	return 4;
+}
+
 #endif /* G15DAEMON_PROTO_H */

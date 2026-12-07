@@ -345,18 +345,7 @@ static void *lcd_client_thread(void *display) {
 			retval = net_recv(g15node, client_sock,(char*)tmpbuf, G15PROTO_FRAME_WBMP);
 			if(retval != G15PROTO_FRAME_WBMP)
 				break;
-			/* WBMP: type, fixheader, then width and height as
-			 * multi-byte integers (7 bits per byte, high bit = more) */
-			if (tmpbuf[2] & 0x80) {
-				width = ((tmpbuf[2] & 0x7f) << 7) | tmpbuf[3];
-				height = tmpbuf[4];
-				header = 5;
-			}
-			else {
-				width = tmpbuf[2];
-				height = tmpbuf[3];
-				header = 4;
-			}
+			header = g15proto_wbmp_header(tmpbuf, &width, &height);
 			if(width!=160) /* FIXME - we ought to scale images I suppose */
 				goto exitthread;
 			buflen = (width/8)*height;
