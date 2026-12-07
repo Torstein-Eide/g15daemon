@@ -90,7 +90,7 @@ POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
 target_triplet = @target@
-check_PROGRAMS = foreground$(EXEEXT) proto$(EXEEXT)
+check_PROGRAMS = foreground$(EXEEXT) proto$(EXEEXT) screen$(EXEEXT)
 subdir = tests/units
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
@@ -115,6 +115,11 @@ am__v_lt_1 =
 am_proto_OBJECTS = proto-proto.$(OBJEXT)
 proto_OBJECTS = $(am_proto_OBJECTS)
 proto_LDADD = $(LDADD)
+am_screen_OBJECTS = screen-screen.$(OBJEXT) \
+	screen-stubs_screen.$(OBJEXT) \
+	../../g15daemon/screen-screen.$(OBJEXT)
+screen_OBJECTS = $(am_screen_OBJECTS)
+screen_DEPENDENCIES =
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -133,9 +138,11 @@ am__maybe_remake_depfiles = depfiles
 am__depfiles_remade =  \
 	../../g15daemon/$(DEPDIR)/foreground-foreground.Po \
 	../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po \
+	../../g15daemon/$(DEPDIR)/screen-screen.Po \
 	./$(DEPDIR)/foreground-foreground.Po \
 	./$(DEPDIR)/foreground-stubs_foreground.Po \
-	./$(DEPDIR)/proto-proto.Po
+	./$(DEPDIR)/proto-proto.Po ./$(DEPDIR)/screen-screen.Po \
+	./$(DEPDIR)/screen-stubs_screen.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -155,8 +162,9 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(foreground_SOURCES) $(proto_SOURCES)
-DIST_SOURCES = $(foreground_SOURCES) $(proto_SOURCES)
+SOURCES = $(foreground_SOURCES) $(proto_SOURCES) $(screen_SOURCES)
+DIST_SOURCES = $(foreground_SOURCES) $(proto_SOURCES) \
+	$(screen_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -527,8 +535,8 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 
-# subdir-objects with per-program flags: the test and the module are both
-# foreground.c, and their objects must not share one name
+# subdir-objects with per-program flags: each test has the name of its
+# module (foreground.c, screen.c), and their objects must not share one name
 AUTOMAKE_OPTIONS = subdir-objects
 TESTS = $(check_PROGRAMS)
 foreground_SOURCES = foreground.c stubs_foreground.c stubs_foreground.h \
@@ -538,6 +546,9 @@ foreground_CPPFLAGS = -DG15DAEMON_BUILD -Wall -I$(top_srcdir)/g15daemon -I$(top_
 foreground_LDADD = -lpthread
 proto_SOURCES = proto.c
 proto_CPPFLAGS = -Wall -I$(top_srcdir)/libg15daemon_client
+screen_SOURCES = screen.c stubs_screen.c stubs_screen.h ../../g15daemon/screen.c
+screen_CPPFLAGS = -DG15DAEMON_BUILD -Wall -I$(top_srcdir)/g15daemon -I$(top_srcdir)/libg15daemon_client
+screen_LDADD = -lpthread
 all: all-am
 
 .SUFFIXES:
@@ -595,6 +606,13 @@ foreground$(EXEEXT): $(foreground_OBJECTS) $(foreground_DEPENDENCIES) $(EXTRA_fo
 proto$(EXEEXT): $(proto_OBJECTS) $(proto_DEPENDENCIES) $(EXTRA_proto_DEPENDENCIES) 
 	@rm -f proto$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(proto_OBJECTS) $(proto_LDADD) $(LIBS)
+../../g15daemon/screen-screen.$(OBJEXT):  \
+	../../g15daemon/$(am__dirstamp) \
+	../../g15daemon/$(DEPDIR)/$(am__dirstamp)
+
+screen$(EXEEXT): $(screen_OBJECTS) $(screen_DEPENDENCIES) $(EXTRA_screen_DEPENDENCIES) 
+	@rm -f screen$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(screen_OBJECTS) $(screen_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -605,9 +623,12 @@ distclean-compile:
 
 @AMDEP_TRUE@@am__include@ @am__quote@../../g15daemon/$(DEPDIR)/foreground-foreground.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@../../g15daemon/$(DEPDIR)/screen-screen.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/foreground-foreground.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/foreground-stubs_foreground.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/proto-proto.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/screen-screen.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/screen-stubs_screen.Po@am__quote@ # am--include-marker
 
 $(am__depfiles_remade):
 	@$(MKDIR_P) $(@D)
@@ -708,6 +729,48 @@ proto-proto.obj: proto.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='proto.c' object='proto-proto.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(proto_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o proto-proto.obj `if test -f 'proto.c'; then $(CYGPATH_W) 'proto.c'; else $(CYGPATH_W) '$(srcdir)/proto.c'; fi`
+
+screen-screen.o: screen.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT screen-screen.o -MD -MP -MF $(DEPDIR)/screen-screen.Tpo -c -o screen-screen.o `test -f 'screen.c' || echo '$(srcdir)/'`screen.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/screen-screen.Tpo $(DEPDIR)/screen-screen.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='screen.c' object='screen-screen.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o screen-screen.o `test -f 'screen.c' || echo '$(srcdir)/'`screen.c
+
+screen-screen.obj: screen.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT screen-screen.obj -MD -MP -MF $(DEPDIR)/screen-screen.Tpo -c -o screen-screen.obj `if test -f 'screen.c'; then $(CYGPATH_W) 'screen.c'; else $(CYGPATH_W) '$(srcdir)/screen.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/screen-screen.Tpo $(DEPDIR)/screen-screen.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='screen.c' object='screen-screen.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o screen-screen.obj `if test -f 'screen.c'; then $(CYGPATH_W) 'screen.c'; else $(CYGPATH_W) '$(srcdir)/screen.c'; fi`
+
+screen-stubs_screen.o: stubs_screen.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT screen-stubs_screen.o -MD -MP -MF $(DEPDIR)/screen-stubs_screen.Tpo -c -o screen-stubs_screen.o `test -f 'stubs_screen.c' || echo '$(srcdir)/'`stubs_screen.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/screen-stubs_screen.Tpo $(DEPDIR)/screen-stubs_screen.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='stubs_screen.c' object='screen-stubs_screen.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o screen-stubs_screen.o `test -f 'stubs_screen.c' || echo '$(srcdir)/'`stubs_screen.c
+
+screen-stubs_screen.obj: stubs_screen.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT screen-stubs_screen.obj -MD -MP -MF $(DEPDIR)/screen-stubs_screen.Tpo -c -o screen-stubs_screen.obj `if test -f 'stubs_screen.c'; then $(CYGPATH_W) 'stubs_screen.c'; else $(CYGPATH_W) '$(srcdir)/stubs_screen.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/screen-stubs_screen.Tpo $(DEPDIR)/screen-stubs_screen.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='stubs_screen.c' object='screen-stubs_screen.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o screen-stubs_screen.obj `if test -f 'stubs_screen.c'; then $(CYGPATH_W) 'stubs_screen.c'; else $(CYGPATH_W) '$(srcdir)/stubs_screen.c'; fi`
+
+../../g15daemon/screen-screen.o: ../../g15daemon/screen.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT ../../g15daemon/screen-screen.o -MD -MP -MF ../../g15daemon/$(DEPDIR)/screen-screen.Tpo -c -o ../../g15daemon/screen-screen.o `test -f '../../g15daemon/screen.c' || echo '$(srcdir)/'`../../g15daemon/screen.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) ../../g15daemon/$(DEPDIR)/screen-screen.Tpo ../../g15daemon/$(DEPDIR)/screen-screen.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='../../g15daemon/screen.c' object='../../g15daemon/screen-screen.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o ../../g15daemon/screen-screen.o `test -f '../../g15daemon/screen.c' || echo '$(srcdir)/'`../../g15daemon/screen.c
+
+../../g15daemon/screen-screen.obj: ../../g15daemon/screen.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT ../../g15daemon/screen-screen.obj -MD -MP -MF ../../g15daemon/$(DEPDIR)/screen-screen.Tpo -c -o ../../g15daemon/screen-screen.obj `if test -f '../../g15daemon/screen.c'; then $(CYGPATH_W) '../../g15daemon/screen.c'; else $(CYGPATH_W) '$(srcdir)/../../g15daemon/screen.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) ../../g15daemon/$(DEPDIR)/screen-screen.Tpo ../../g15daemon/$(DEPDIR)/screen-screen.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='../../g15daemon/screen.c' object='../../g15daemon/screen-screen.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(screen_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o ../../g15daemon/screen-screen.obj `if test -f '../../g15daemon/screen.c'; then $(CYGPATH_W) '../../g15daemon/screen.c'; else $(CYGPATH_W) '$(srcdir)/../../g15daemon/screen.c'; fi`
 
 mostlyclean-libtool:
 	-rm -f *.lo
@@ -947,6 +1010,13 @@ proto.log: proto$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+screen.log: screen$(EXEEXT)
+	@p='screen$(EXEEXT)'; \
+	b='screen'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 .test.log:
 	@p='$<'; \
 	$(am__set_b); \
@@ -1044,9 +1114,12 @@ clean-am: clean-checkPROGRAMS clean-generic clean-libtool \
 distclean: distclean-am
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-foreground.Po
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po
+	-rm -f ../../g15daemon/$(DEPDIR)/screen-screen.Po
 	-rm -f ./$(DEPDIR)/foreground-foreground.Po
 	-rm -f ./$(DEPDIR)/foreground-stubs_foreground.Po
 	-rm -f ./$(DEPDIR)/proto-proto.Po
+	-rm -f ./$(DEPDIR)/screen-screen.Po
+	-rm -f ./$(DEPDIR)/screen-stubs_screen.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
 	distclean-tags
@@ -1094,9 +1167,12 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-foreground.Po
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po
+	-rm -f ../../g15daemon/$(DEPDIR)/screen-screen.Po
 	-rm -f ./$(DEPDIR)/foreground-foreground.Po
 	-rm -f ./$(DEPDIR)/foreground-stubs_foreground.Po
 	-rm -f ./$(DEPDIR)/proto-proto.Po
+	-rm -f ./$(DEPDIR)/screen-screen.Po
+	-rm -f ./$(DEPDIR)/screen-stubs_screen.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 
