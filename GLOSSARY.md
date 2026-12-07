@@ -30,3 +30,15 @@ first covered screen.
 
 **Never select**: a screen that the cycle key skips
 (`lcd_t.never_select`, set by `CLIENT_CMD_NEVER_SELECT`).
+
+**Buffer type**: the 4 bytes a client sends after the hello
+(`G15PROTO_BUF_*`: "GBUF" pixels, "RBUF" libg15render canvas, "WBUF"
+WBMP). It fixes the frame length for the whole connection.
+
+**Frame**: one full LCD image from a client, of the length its buffer
+type sets (`G15PROTO_FRAME_*`).
+
+**Command**: one byte a client sends as TCP urgent (`MSG_OOB`) data,
+outside the frame stream. Its value is `G15DAEMON_*` in
+`g15daemon_client.h`; `g15proto_decode_cmd()` reads it. Some commands
+get a one-byte urgent answer.
