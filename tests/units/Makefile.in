@@ -90,7 +90,7 @@ POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
 target_triplet = @target@
-check_PROGRAMS = foreground$(EXEEXT)
+check_PROGRAMS = foreground$(EXEEXT) proto$(EXEEXT)
 subdir = tests/units
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
@@ -112,6 +112,9 @@ AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
 am__v_lt_1 = 
+am_proto_OBJECTS = proto-proto.$(OBJEXT)
+proto_OBJECTS = $(am_proto_OBJECTS)
+proto_LDADD = $(LDADD)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -131,7 +134,8 @@ am__depfiles_remade =  \
 	../../g15daemon/$(DEPDIR)/foreground-foreground.Po \
 	../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po \
 	./$(DEPDIR)/foreground-foreground.Po \
-	./$(DEPDIR)/foreground-stubs_foreground.Po
+	./$(DEPDIR)/foreground-stubs_foreground.Po \
+	./$(DEPDIR)/proto-proto.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -151,8 +155,8 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(foreground_SOURCES)
-DIST_SOURCES = $(foreground_SOURCES)
+SOURCES = $(foreground_SOURCES) $(proto_SOURCES)
+DIST_SOURCES = $(foreground_SOURCES) $(proto_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -532,6 +536,8 @@ foreground_SOURCES = foreground.c stubs_foreground.c stubs_foreground.h \
 
 foreground_CPPFLAGS = -DG15DAEMON_BUILD -Wall -I$(top_srcdir)/g15daemon -I$(top_srcdir)/libg15daemon_client
 foreground_LDADD = -lpthread
+proto_SOURCES = proto.c
+proto_CPPFLAGS = -Wall -I$(top_srcdir)/libg15daemon_client
 all: all-am
 
 .SUFFIXES:
@@ -586,6 +592,10 @@ foreground$(EXEEXT): $(foreground_OBJECTS) $(foreground_DEPENDENCIES) $(EXTRA_fo
 	@rm -f foreground$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(foreground_OBJECTS) $(foreground_LDADD) $(LIBS)
 
+proto$(EXEEXT): $(proto_OBJECTS) $(proto_DEPENDENCIES) $(EXTRA_proto_DEPENDENCIES) 
+	@rm -f proto$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(proto_OBJECTS) $(proto_LDADD) $(LIBS)
+
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
 	-rm -f ../../g15daemon/*.$(OBJEXT)
@@ -597,6 +607,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/foreground-foreground.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/foreground-stubs_foreground.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/proto-proto.Po@am__quote@ # am--include-marker
 
 $(am__depfiles_remade):
 	@$(MKDIR_P) $(@D)
@@ -683,6 +694,20 @@ foreground-stubs_foreground.obj: stubs_foreground.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='../../g15daemon/linked_lists.c' object='../../g15daemon/foreground-linked_lists.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(foreground_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o ../../g15daemon/foreground-linked_lists.obj `if test -f '../../g15daemon/linked_lists.c'; then $(CYGPATH_W) '../../g15daemon/linked_lists.c'; else $(CYGPATH_W) '$(srcdir)/../../g15daemon/linked_lists.c'; fi`
+
+proto-proto.o: proto.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(proto_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT proto-proto.o -MD -MP -MF $(DEPDIR)/proto-proto.Tpo -c -o proto-proto.o `test -f 'proto.c' || echo '$(srcdir)/'`proto.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/proto-proto.Tpo $(DEPDIR)/proto-proto.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='proto.c' object='proto-proto.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(proto_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o proto-proto.o `test -f 'proto.c' || echo '$(srcdir)/'`proto.c
+
+proto-proto.obj: proto.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(proto_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT proto-proto.obj -MD -MP -MF $(DEPDIR)/proto-proto.Tpo -c -o proto-proto.obj `if test -f 'proto.c'; then $(CYGPATH_W) 'proto.c'; else $(CYGPATH_W) '$(srcdir)/proto.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/proto-proto.Tpo $(DEPDIR)/proto-proto.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='proto.c' object='proto-proto.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(proto_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o proto-proto.obj `if test -f 'proto.c'; then $(CYGPATH_W) 'proto.c'; else $(CYGPATH_W) '$(srcdir)/proto.c'; fi`
 
 mostlyclean-libtool:
 	-rm -f *.lo
@@ -915,6 +940,13 @@ foreground.log: foreground$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+proto.log: proto$(EXEEXT)
+	@p='proto$(EXEEXT)'; \
+	b='proto'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 .test.log:
 	@p='$<'; \
 	$(am__set_b); \
@@ -1014,6 +1046,7 @@ distclean: distclean-am
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po
 	-rm -f ./$(DEPDIR)/foreground-foreground.Po
 	-rm -f ./$(DEPDIR)/foreground-stubs_foreground.Po
+	-rm -f ./$(DEPDIR)/proto-proto.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
 	distclean-tags
@@ -1063,6 +1096,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po
 	-rm -f ./$(DEPDIR)/foreground-foreground.Po
 	-rm -f ./$(DEPDIR)/foreground-stubs_foreground.Po
+	-rm -f ./$(DEPDIR)/proto-proto.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 

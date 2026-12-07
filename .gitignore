@@ -19,3 +19,4 @@ g15daemon/g15daemontest
 tests/units/foreground
 *.log
 *.trs
+tests/units/proto

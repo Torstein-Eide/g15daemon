@@ -209,3 +209,4 @@
 * Change: The LCD thread copies the frame under the client-list lock and writes it to the hardware after releasing it, so key presses and client updates no longer wait out an LCD write or the backlight read
 * BugFix: Editing g15daemon.conf while the daemon runs and then restarting it no longer loses the edit: at shutdown the file is re-read and only what the daemon itself changed (screen selection, clock modes, plugin load order) and missing defaults are merged into it
 * Change: The screen foreground rules (new screens, cycle key, popup requests, closing screens) live in foreground.c, and `make check` runs unit tests for them without the keyboard
+* Change: The client protocol (port, hello, buffer types, frame sizes, command bytes) is defined once in libg15daemon_client/g15daemon_proto.h for the daemon and the client library, with unit tests; commands are now also decoded right on big-endian CPUs
