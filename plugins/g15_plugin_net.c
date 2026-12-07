@@ -43,6 +43,7 @@
 #include <libg15.h>
 #include <g15daemon.h>
 #include "peer_ident.h"
+#include "foreground.h"
 
 /* the daemon's flag - a plugin-local copy was only set by the exit
  * function, which only ran once lcdserver_thread had returned, i.e. never,
@@ -80,31 +81,17 @@ static void process_client_cmds(lcdnode_t *lcdnode, int sock, unsigned int *msgb
 			break;
 		}
 		case CLIENT_CMD_NEVER_SELECT: { /* client can never be user-selected */
-			pthread_mutex_lock(&lcdlist_mutex);
-			lcdnode->lcd->never_select = 1;
-			pthread_mutex_unlock(&lcdlist_mutex);
+			g15daemon_fg_never_select(lcdnode);
 			break;
 		}
 		case CLIENT_CMD_IS_FOREGROUND:  { /* client wants to know if it's currently viewable */
-			pthread_mutex_lock(&lcdlist_mutex);
 			memset(msgbuf,0,2);
-			if(lcdnode->list->current == lcdnode){
-				msgbuf[0] = '1';
-				}
-			else{
-				msgbuf[0] = '0';
-			}
-			pthread_mutex_unlock(&lcdlist_mutex);
+			msgbuf[0] = g15daemon_fg_is_front(lcdnode) ? '1' : '0';
 			send(sock,msgbuf,1,MSG_OOB);
 			break;
 		}
 		case CLIENT_CMD_IS_USER_SELECTED: { /* client wants to know if it was set to foreground by the user */
-			pthread_mutex_lock(&lcdlist_mutex);
-			if(lcdnode->lcd->usr_foreground==1)  /* user manually selected this lcd */
-				msgbuf[0] = 1;
-			else
-				msgbuf[0] = 0;
-			pthread_mutex_unlock(&lcdlist_mutex);
+			msgbuf[0] = g15daemon_fg_is_user_selected(lcdnode) ? 1 : 0;
 			send(sock,msgbuf,1,MSG_OOB);
 			break;
 		}

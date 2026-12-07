@@ -249,3 +249,25 @@ void g15daemon_fg_leave(lcdnode_t *oldnode) {
 	}
 	pthread_mutex_unlock(&lcdlist_mutex);
 }
+
+int g15daemon_fg_is_front(lcdnode_t *node) {
+	int front;
+	pthread_mutex_lock(&lcdlist_mutex);
+	front = node->list->current == node;
+	pthread_mutex_unlock(&lcdlist_mutex);
+	return front;
+}
+
+int g15daemon_fg_is_user_selected(lcdnode_t *node) {
+	int selected;
+	pthread_mutex_lock(&lcdlist_mutex);
+	selected = node->lcd->usr_foreground == 1;
+	pthread_mutex_unlock(&lcdlist_mutex);
+	return selected;
+}
+
+void g15daemon_fg_never_select(lcdnode_t *node) {
+	pthread_mutex_lock(&lcdlist_mutex);
+	node->lcd->never_select = 1;
+	pthread_mutex_unlock(&lcdlist_mutex);
+}
