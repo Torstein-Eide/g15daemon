@@ -46,3 +46,13 @@ void g15daemon_screen_set_mkeys(lcd_t *lcd, unsigned int mkeys) {
 		pthread_mutex_unlock(&g15lib_mutex);
 	}
 }
+
+unsigned char g15daemon_screen_set_contrast(lcd_t *lcd, unsigned int contrast) {
+	unsigned char old;
+	pthread_mutex_lock(&lcdlist_mutex);
+	old = lcd->contrast_state;
+	lcd->contrast_state = contrast;
+	lcd->state_changed = 1;
+	pthread_mutex_unlock(&lcdlist_mutex);
+	return old;
+}

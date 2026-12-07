@@ -14,5 +14,8 @@ void g15daemon_screen_update(lcd_t *lcd, const unsigned char *buf, unsigned int 
 /* the M-key LEDs this screen wants when it is in front; written to the
  * keyboard at once if the screen's client is the key handler */
 void g15daemon_screen_set_mkeys(lcd_t *lcd, unsigned int mkeys);
+/* the contrast this screen wants when it is in front; returns the
+ * previous one */
+unsigned char g15daemon_screen_set_contrast(lcd_t *lcd, unsigned int contrast);
 
 #endif /* G15DAEMON_SCREEN_H */

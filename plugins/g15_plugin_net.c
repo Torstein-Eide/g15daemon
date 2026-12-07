@@ -114,9 +114,8 @@ static void process_client_cmds(lcdnode_t *lcdnode, int sock, unsigned char *msg
 			break;
 		}
 		case G15PROTO_CMD_CONTRAST: {
-			send(sock,&lcdnode->lcd->contrast_state,1,MSG_OOB);
-			lcdnode->lcd->contrast_state = value;
-			lcdnode->lcd->state_changed = 1;
+			unsigned char old = g15daemon_screen_set_contrast(lcdnode->lcd, value);
+			send(sock,&old,1,MSG_OOB);
 			break;
 		}
 		case G15PROTO_CMD_NONE:
