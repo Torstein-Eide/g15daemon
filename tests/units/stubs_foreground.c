@@ -2,6 +2,7 @@
  * [Screen Priority] section, and a record of the events and redraw
  * requests the module sends. */
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <libg15.h>
@@ -30,22 +31,34 @@ void stub_reset(void) {
 	stub_nrefresh = 0;
 }
 
-const char *stub_cfg(const char *key) {
-	config_items_t *item = uf_search_confitem(NULL, (char *)key);
-	return item ? item->value : NULL;
-}
-
-config_items_t *uf_search_confitem(config_section_t *section, char *key) {
+static config_items_t *find(const char *key) {
 	int i;
-	(void)section;
 	for(i = 0; i < nitems; i++)
 		if(!strcmp(items[i].key, key))
 			return &items[i];
 	return NULL;
 }
 
+const char *stub_cfg(const char *key) {
+	config_items_t *item = find(key);
+	return item ? item->value : NULL;
+}
+
+int g15daemon_cfg_has_key(config_section_t *section, char *key) {
+	(void)section;
+	return find(key) != NULL;
+}
+
+char *g15daemon_cfg_read_string(config_section_t *section, char *key, char *defaultval, char *buf, size_t len) {
+	config_items_t *item = find(key);
+	(void)section;
+	snprintf(buf, len, "%s", item ? item->value : defaultval);
+	return buf;
+}
+
 int g15daemon_cfg_write_string(config_section_t *section, char *key, char *val) {
-	config_items_t *item = uf_search_confitem(section, key);
+	config_items_t *item = find(key);
+	(void)section;
 	if(item == NULL) {
 		if(nitems == STUB_CFG_MAX)
 			abort();

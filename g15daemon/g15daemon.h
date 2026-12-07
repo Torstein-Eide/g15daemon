@@ -323,8 +323,6 @@ int g15_wait_plugins(int timeout_sec);
 /* linked lists */
 g15daemon_t *ll_lcdlist_init();
 void ll_lcdlist_destroy(g15daemon_t **masterlist);
-/* search the list for valid key called "key" in section named "section" return pointer to item or NULL */
-config_items_t* uf_search_confitem(config_section_t *section, char *key);
 /* generic handler for net clients */
 int internal_generic_eventhandler(plugin_event_t *myevent);
 #endif
@@ -337,6 +335,8 @@ void g15daemon_send_refresh(lcd_t *lcd);
 int g15daemon_wait_refresh();
 /* create a new section */
 config_section_t *g15daemon_cfg_load_section(g15daemon_t *masterlist,char *name);
+/* 1 if key is set in section, which may be NULL */
+int g15daemon_cfg_has_key(config_section_t *section, char *key);
 /* copy the string value from key in sectionname (or defaultval, which is
  * then stored) into buf of len bytes, truncated if longer; returns buf */
 char* g15daemon_cfg_read_string(config_section_t *section, char *key, char *defaultval, char *buf, size_t len);

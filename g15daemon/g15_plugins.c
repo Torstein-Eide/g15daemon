@@ -42,6 +42,7 @@
 #include <dlfcn.h>
 #include <pwd.h>
 #include <libg15render.h>
+#include <limits.h>
 
 extern volatile int leaving;
 
@@ -336,12 +337,14 @@ static int load_order_valid(config_section_t *load_cfg, char *plugin_directory, 
 	for(i=0;i<count;i++){
 		char tmp[16];
 		char fname[1024];
-		config_items_t *item;
+		char name[NAME_MAX + 1];
 		snprintf(tmp,sizeof(tmp),"%i",i);
-		item = uf_search_confitem(load_cfg,tmp);
-		if(item == NULL || item->value[0] == '\0' || item->value[0] == '/')
+		if(!g15daemon_cfg_has_key(load_cfg,tmp))
 			return 0;
-		snprintf(fname,sizeof(fname),"%s/%s",plugin_directory,item->value);
+		g15daemon_cfg_read_string(load_cfg,tmp,"",name,sizeof(name));
+		if(name[0] == '\0' || name[0] == '/')
+			return 0;
+		snprintf(fname,sizeof(fname),"%s/%s",plugin_directory,name);
 		if(access(fname, R_OK) != 0)
 			return 0;
 	}
@@ -356,7 +359,7 @@ int g15_open_all_plugins(g15daemon_t *masterlist, char *plugin_directory) {
 	int count = g15_count_plugins(plugin_directory);
 	config_section_t *load_cfg = g15daemon_cfg_load_section(masterlist,"PLUGIN_LOAD_ORDER");
 
-	if(!uf_search_confitem(load_cfg,"TotalPlugins") ||
+	if(!g15daemon_cfg_has_key(load_cfg,"TotalPlugins") ||
 		(g15daemon_cfg_read_int(load_cfg,"TotalPlugins",0)!=count) ||
 		!load_order_valid(load_cfg, plugin_directory, count)) {
 		g15daemon_log(LOG_INFO,"Number of plugins has changed. Rebuilding load order.");

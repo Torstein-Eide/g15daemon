@@ -37,20 +37,24 @@ static int screen_name_trackable(const char *name) {
 		!strpbrk(name, ":=[]\n");
 }
 
-/* lcdlist_mutex must be held */
-static const char *last_selected_screen(g15daemon_t *masterlist) {
-	config_items_t *item = uf_search_confitem(masterlist->screen_cfg, "Last Selected");
-	if(item == NULL || !screen_name_trackable(item->value))
+/* lcdlist_mutex must be held. Copies the name into buf, returns NULL if
+ * there is none */
+static const char *last_selected_screen(g15daemon_t *masterlist, char *buf, size_t len) {
+	if(!g15daemon_cfg_has_key(masterlist->screen_cfg, "Last Selected"))
 		return NULL;
-	return item->value;
+	g15daemon_cfg_read_string(masterlist->screen_cfg, "Last Selected", "", buf, len);
+	if(!screen_name_trackable(buf))
+		return NULL;
+	return buf;
 }
 
 /* lcdlist_mutex must be held. Remember the screen the user picked with the
  * cycle key, so a known client (re)connecting later doesn't take the LCD
  * away from it - see g15daemon_fg_join() */
 static void remember_selected_screen(g15daemon_t *masterlist, lcd_t *lcd) {
+	char buf[96];
 	const char *name = g15daemon_screen_name(lcd);
-	const char *prev = last_selected_screen(masterlist);
+	const char *prev = last_selected_screen(masterlist, buf, sizeof(buf));
 	const char *key = cycle_key == G15_KEY_MR ? "MR" : "L1";
 	if(!screen_name_trackable(name) || (prev && !strcmp(prev, name))) {
 		g15daemon_log(LOG_NOTICE, "%s pressed, changing to screen \"%s\"", key, name);
@@ -88,7 +92,7 @@ static int first_registration(const char *name) {
  * clients that must show over the user's pick ask for it explicitly with
  * CLIENT_CMD_SWITCH_PRIORITIES (G15_EVENT_REQ_PRIORITY in main.c). */
 static int may_take_foreground(g15daemon_t *masterlist, const char *name, int *is_selected) {
-	char key[96];
+	char key[96], buf[96];
 	const char *selected;
 	lcdnode_t *scan;
 
@@ -96,12 +100,12 @@ static int may_take_foreground(g15daemon_t *masterlist, const char *name, int *i
 	if(!screen_name_trackable(name) || masterlist->screen_cfg == NULL)
 		return 1;
 	snprintf(key, sizeof(key), "Known.%s", name);
-	if(uf_search_confitem(masterlist->screen_cfg, key) == NULL) {
+	if(!g15daemon_cfg_has_key(masterlist->screen_cfg, key)) {
 		g15daemon_cfg_write_string(masterlist->screen_cfg, key, "Yes");
 		g15daemon_log(LOG_NOTICE, "New screen \"%s\" takes the foreground", name);
 		return 1;
 	}
-	selected = last_selected_screen(masterlist);
+	selected = last_selected_screen(masterlist, buf, sizeof(buf));
 	if(selected == NULL)
 		return 1;
 	if(!strcmp(selected, name)) {

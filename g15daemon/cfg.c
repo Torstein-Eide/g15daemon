@@ -490,10 +490,10 @@ int uf_conf_write(g15daemon_t *list,char *filename) {
 	return ret;
 }
 
-config_items_t* uf_search_confitem(config_section_t *section, char *key) {
-	config_items_t* ret;
+int g15daemon_cfg_has_key(config_section_t *section, char *key) {
+	int ret;
 	cfg_lock();
-	ret = uf_search_confitem_unlocked(section, key);
+	ret = uf_search_confitem_unlocked(section, key) != NULL;
 	cfg_unlock();
 	return ret;
 }
