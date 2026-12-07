@@ -45,6 +45,7 @@
 #include "peer_ident.h"
 #include "foreground.h"
 #include "g15daemon_proto.h"
+#include "screen.h"
 
 /* the daemon's flag - a plugin-local copy was only set by the exit
  * function, which only ran once lcdserver_thread had returned, i.e. never,
@@ -315,16 +316,16 @@ static void *lcd_client_thread(void *display) {
 
 	/* we will in the future handle txt buffers gracefully but for now we just hangup */
 	if(tmpbuf[0]==G15PROTO_BUF_PIXEL[0]) {
+		lcd_t packed;
 		while(!leaving) {
 			retval = net_recv(g15node, client_sock,(char *)tmpbuf,G15PROTO_FRAME_PIXEL);
 			if(retval!=G15PROTO_FRAME_PIXEL){
 				break;
 			}
-			pthread_mutex_lock(&lcdlist_mutex);
-			memset(client_lcd->buf,0,1024);
-			g15daemon_convert_buf(client_lcd,tmpbuf);
-			g15daemon_send_refresh(client_lcd);
-			pthread_mutex_unlock(&lcdlist_mutex);
+			/* g15daemon_convert_buf() packs into an lcd_t */
+			memset(packed.buf,0,sizeof(packed.buf));
+			g15daemon_convert_buf(&packed,tmpbuf);
+			g15daemon_screen_update(client_lcd,packed.buf,sizeof(packed.buf));
 		}
 	}
 	else if (tmpbuf[0]==G15PROTO_BUF_G15R[0]) { /* libg15render buffer */
@@ -333,10 +334,7 @@ static void *lcd_client_thread(void *display) {
 			if(retval != G15PROTO_FRAME_G15R) {
 				break;
 			}
-			pthread_mutex_lock(&lcdlist_mutex);
-			memcpy(client_lcd->buf,tmpbuf,sizeof(client_lcd->buf));
-			g15daemon_send_refresh(client_lcd);
-			pthread_mutex_unlock(&lcdlist_mutex);
+			g15daemon_screen_update(client_lcd,tmpbuf,sizeof(client_lcd->buf));
 		}
 	}
 	else if (tmpbuf[0]==G15PROTO_BUF_WBMP[0]){ /* wbmp buffer - only 160 pixels wide is supported */
@@ -362,10 +360,7 @@ static void *lcd_client_thread(void *display) {
 			if(buflen > sizeof(client_lcd->buf))
 				buflen = sizeof(client_lcd->buf);
 
-			pthread_mutex_lock(&lcdlist_mutex);
-			memcpy(client_lcd->buf,tmpbuf+header,buflen);
-			g15daemon_send_refresh(client_lcd);
-			pthread_mutex_unlock(&lcdlist_mutex);
+			g15daemon_screen_update(client_lcd,tmpbuf+header,buflen);
 		}
 	}
 

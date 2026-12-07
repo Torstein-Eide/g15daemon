@@ -1,0 +1,15 @@
+#ifndef G15DAEMON_SCREEN_H
+#define G15DAEMON_SCREEN_H
+
+#include <g15daemon.h>
+
+/* A screen's frame and display state (lcd_t.buf, contrast_state,
+ * mkey_state, state_changed) and the key handler client. Each function
+ * takes the locks it needs itself; lcdlist_mutex is recursive, so a
+ * caller may already hold it. */
+
+/* copy len (at most LCD_BUFSIZE) bytes of a packed frame into lcd->buf
+ * and ask for a redraw, only if they differ from what is there */
+void g15daemon_screen_update(lcd_t *lcd, const unsigned char *buf, unsigned int len);
+
+#endif /* G15DAEMON_SCREEN_H */

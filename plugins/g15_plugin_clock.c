@@ -42,6 +42,7 @@
 #include <libg15.h>
 #include <config.h>
 #include <g15daemon.h>
+#include "screen.h"
 #include <libg15render.h>
 
 extern double round(double);
@@ -395,13 +396,7 @@ static int lcdclock(lcd_t *lcd){
 	// redrawn every 100ms but only pushed to the LCD when a pixel changed.
 	// lcd->buf is no longer cleared first: the draw thread could catch it
 	// blank between the clear and the copy, which flickered
-	// lcdlist_mutex: the draw thread reads lcd->buf under it
-	pthread_mutex_lock(&lcdlist_mutex);
-	if (memcmp(lcd->buf, canvas->buffer, G15_BUFFER_LEN) != 0) {
-		memcpy (lcd->buf, canvas->buffer, G15_BUFFER_LEN);
-		g15daemon_send_refresh(lcd);
-	}
-	pthread_mutex_unlock(&lcdlist_mutex);
+	g15daemon_screen_update(lcd, canvas->buffer, G15_BUFFER_LEN);
 	free(canvas);
 	return ret;
 }
