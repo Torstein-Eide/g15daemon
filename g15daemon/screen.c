@@ -20,6 +20,7 @@
 
 #include <string.h>
 #include <pthread.h>
+#include <libg15.h>
 #include <g15daemon.h>
 #include "screen.h"
 
@@ -30,4 +31,18 @@ void g15daemon_screen_update(lcd_t *lcd, const unsigned char *buf, unsigned int 
 		g15daemon_send_refresh(lcd);
 	}
 	pthread_mutex_unlock(&lcdlist_mutex);
+}
+
+void g15daemon_screen_set_mkeys(lcd_t *lcd, unsigned int mkeys) {
+	int direct;
+	pthread_mutex_lock(&lcdlist_mutex);
+	lcd->mkey_state = mkeys;
+	lcd->state_changed = 1;
+	direct = lcd->masterlist->remote_keyhandler_sock == lcd->connection;
+	pthread_mutex_unlock(&lcdlist_mutex);
+	if(direct) {
+		pthread_mutex_lock(&g15lib_mutex);
+		setLEDs(mkeys);
+		pthread_mutex_unlock(&g15lib_mutex);
+	}
 }

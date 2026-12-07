@@ -95,11 +95,7 @@ static void process_client_cmds(lcdnode_t *lcdnode, int sock, unsigned char *msg
 			break;
 		}
 		case G15PROTO_CMD_MKEY_LIGHTS: { /* client wants to change the M-key backlights */
-			lcdnode->lcd->mkey_state = value;
-			lcdnode->lcd->state_changed = 1;
-			//if the client is the keyhandler, allow full, direct control over the mled status
-			if(lcdnode->lcd->masterlist->remote_keyhandler_sock==lcdnode->lcd->connection)
-				setLEDs(value);
+			g15daemon_screen_set_mkeys(lcdnode->lcd, value);
 			break;
 		}
 		case G15PROTO_CMD_KEY_HANDLER: {
