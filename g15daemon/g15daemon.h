@@ -323,12 +323,6 @@ int g15_wait_plugins(int timeout_sec);
 /* linked lists */
 g15daemon_t *ll_lcdlist_init();
 void ll_lcdlist_destroy(g15daemon_t **masterlist);
-/* open and parse config file */
-int uf_conf_open(g15daemon_t *list, char *filename);
-/* write the config file with all keys/sections */
-int uf_conf_write(g15daemon_t *list,char *filename);
-/* free all memory used by the config subsystem */
-void uf_conf_free(g15daemon_t *list);
 /* search the list for valid key called "key" in section named "section" return pointer to item or NULL */
 config_items_t* uf_search_confitem(config_section_t *section, char *key);
 /* generic handler for net clients */

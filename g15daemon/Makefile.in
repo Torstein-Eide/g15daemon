@@ -109,7 +109,7 @@ am__installdirs = "$(DESTDIR)$(sbindir)" "$(DESTDIR)$(includedir)"
 PROGRAMS = $(noinst_PROGRAMS) $(sbin_PROGRAMS)
 am_g15daemon_OBJECTS = utility_funcs.$(OBJEXT) main.$(OBJEXT) \
 	linked_lists.$(OBJEXT) foreground.$(OBJEXT) screen.$(OBJEXT) \
-	g15_plugins.$(OBJEXT) sd_notify_util.$(OBJEXT)
+	cfg.$(OBJEXT) g15_plugins.$(OBJEXT) sd_notify_util.$(OBJEXT)
 g15daemon_OBJECTS = $(am_g15daemon_OBJECTS)
 am__DEPENDENCIES_1 =
 g15daemon_DEPENDENCIES = $(am__DEPENDENCIES_1)
@@ -139,7 +139,7 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = ./$(DEPDIR)/foreground.Po \
+am__depfiles_remade = ./$(DEPDIR)/cfg.Po ./$(DEPDIR)/foreground.Po \
 	./$(DEPDIR)/g15_plugins.Po ./$(DEPDIR)/lcdclient_test.Po \
 	./$(DEPDIR)/linked_lists.Po ./$(DEPDIR)/main.Po \
 	./$(DEPDIR)/screen.Po ./$(DEPDIR)/sd_notify_util.Po \
@@ -352,7 +352,7 @@ top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 METASOURCES = AUTO
 noinst_HEADERS = g15logo.h
-g15daemon_SOURCES = utility_funcs.c g15daemon.h main.c linked_lists.c foreground.c foreground.h screen.c screen.h g15_plugins.c sd_notify_util.c sd_notify_util.h
+g15daemon_SOURCES = utility_funcs.c g15daemon.h main.c linked_lists.c foreground.c foreground.h screen.c screen.h cfg.c cfg.h g15_plugins.c sd_notify_util.c sd_notify_util.h
 g15daemon_LDADD = -ldl $(LIBSYSTEMD_LIBS)
 g15daemon_LDFLAGS = -rdynamic
 g15daemontest_SOURCES = lcdclient_test.c
@@ -455,6 +455,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cfg.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/foreground.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/g15_plugins.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/lcdclient_test.Po@am__quote@ # am--include-marker
@@ -646,6 +647,7 @@ clean-am: clean-generic clean-libtool clean-noinstPROGRAMS \
 	clean-sbinPROGRAMS mostlyclean-am
 
 distclean: distclean-am
+	-rm -f ./$(DEPDIR)/cfg.Po
 	-rm -f ./$(DEPDIR)/foreground.Po
 	-rm -f ./$(DEPDIR)/g15_plugins.Po
 	-rm -f ./$(DEPDIR)/lcdclient_test.Po
@@ -699,6 +701,7 @@ install-ps-am:
 installcheck-am:
 
 maintainer-clean: maintainer-clean-am
+	-rm -f ./$(DEPDIR)/cfg.Po
 	-rm -f ./$(DEPDIR)/foreground.Po
 	-rm -f ./$(DEPDIR)/g15_plugins.Po
 	-rm -f ./$(DEPDIR)/lcdclient_test.Po

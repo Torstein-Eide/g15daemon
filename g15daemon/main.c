@@ -42,6 +42,7 @@
 #include "g15daemon.h"
 #include "sd_notify_util.h"
 #include "foreground.h"
+#include "cfg.h"
 #ifndef LIBG15_VERSION
 	#define LIBG15_VERSION 1000
 #endif
