@@ -54,7 +54,7 @@ static int g15daemon_cfg_remove_key_unlocked(config_section_t *section, char *ke
 static int g15daemon_cfg_read_bool_unlocked(config_section_t *section, char *key, int defaultval);
 static int g15daemon_cfg_read_int_unlocked(config_section_t *section, char *key, int defaultval);
 static double g15daemon_cfg_read_float_unlocked(config_section_t *section, char *key, double defaultval);
-static char* g15daemon_cfg_read_string_unlocked(config_section_t *section, char *key, char *defaultval);
+static char* g15daemon_cfg_read_string_unlocked(config_section_t *section, char *key, char *defaultval, char *buf, size_t len);
 static int uf_conf_open_unlocked(g15daemon_t *list, char *filename);
 static config_section_t* uf_search_confsection(g15daemon_t *list,char *sectionname);
 
@@ -255,15 +255,14 @@ static config_section_t * g15daemon_cfg_load_section_unlocked(g15daemon_t *maste
 	return new;
 }
 
-/* add a new key, or update the value of an already existing key, or return -1 if section doesnt exist */
-/* add or update key with the given G15_CFG_* origin. An updated value's
- * old string is not freed: g15daemon_cfg_read_string() hands it out to
- * plugins, which may still hold it */
+/* add or update key with the given G15_CFG_* origin, or return -1 if
+ * section doesnt exist */
 static int uf_cfg_set(config_section_t *section, char *key, char *val, int origin){
 	config_items_t *new = NULL;
 	if(section==NULL)
 		return -1;
 	if((new=uf_search_confitem_unlocked(section, key))){
+		free(new->value);
 		new->value=strdup(val);
 		/* a default never downgrades what the file or the daemon set */
 		if(origin > new->origin || origin == G15_CFG_CHANGED)
@@ -385,14 +384,16 @@ static double g15daemon_cfg_read_float_unlocked(config_section_t *section, char 
 	return defaultval;
 }
 
-/* return string value from key in sectionname */
-static char* g15daemon_cfg_read_string_unlocked(config_section_t *section, char *key, char *defaultval) {
+/* copy the string value from key in sectionname into buf */
+static char* g15daemon_cfg_read_string_unlocked(config_section_t *section, char *key, char *defaultval, char *buf, size_t len) {
 	config_items_t *item = uf_search_confitem_unlocked(section, key);
-	if(item){
-		return item->value;
+	if(item)
+		snprintf(buf, len, "%s", item->value);
+	else {
+		uf_cfg_set(section, key, defaultval, G15_CFG_DEFAULT);
+		snprintf(buf, len, "%s", defaultval);
 	}
-	uf_cfg_set(section, key, defaultval, G15_CFG_DEFAULT);
-	return defaultval;
+	return buf;
 }
 
 /* strip leading and trailing whitespace in place, returning the new start */
@@ -545,10 +546,10 @@ double g15daemon_cfg_read_float(config_section_t *section, char *key, double def
 	return ret;
 }
 
-char* g15daemon_cfg_read_string(config_section_t *section, char *key, char *defaultval) {
+char* g15daemon_cfg_read_string(config_section_t *section, char *key, char *defaultval, char *buf, size_t len) {
 	char* ret;
 	cfg_lock();
-	ret = g15daemon_cfg_read_string_unlocked(section, key, defaultval);
+	ret = g15daemon_cfg_read_string_unlocked(section, key, defaultval, buf, len);
 	cfg_unlock();
 	return ret;
 }

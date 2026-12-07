@@ -337,8 +337,9 @@ void g15daemon_send_refresh(lcd_t *lcd);
 int g15daemon_wait_refresh();
 /* create a new section */
 config_section_t *g15daemon_cfg_load_section(g15daemon_t *masterlist,char *name);
-/* return string value from key in sectionname */
-char* g15daemon_cfg_read_string(config_section_t *section, char *key, char *defaultval);
+/* copy the string value from key in sectionname (or defaultval, which is
+ * then stored) into buf of len bytes, truncated if longer; returns buf */
+char* g15daemon_cfg_read_string(config_section_t *section, char *key, char *defaultval, char *buf, size_t len);
 /* return float from key in sectionname */
 double g15daemon_cfg_read_float(config_section_t *section, char *key, double defaultval);
 /* return int from key in sectionname */

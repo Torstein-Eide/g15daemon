@@ -444,8 +444,9 @@ static void callmewhenimdone(lcd_t *lcd){
 /* completely unnecessary initialisation function which could just as easily have been set to NULL in the g15plugin_info struct */
 static int myinithandler(lcd_t *lcd){
 	config_section_t *clockcfg = g15daemon_cfg_load_section(lcd->masterlist,"Clock");
-	char *locname = g15daemon_cfg_read_string(clockcfg, "Locale", "");
-	char *timefmt = g15daemon_cfg_read_string(clockcfg, "Time Format", "Auto");
+	char locbuf[1024], fmtbuf[1024];
+	char *locname = g15daemon_cfg_read_string(clockcfg, "Locale", "", locbuf, sizeof(locbuf));
+	char *timefmt = g15daemon_cfg_read_string(clockcfg, "Time Format", "Auto", fmtbuf, sizeof(fmtbuf));
 
 	// empty Locale: = the daemon's own environment (LANG/LC_TIME/LC_ALL)
 	clock_locale = newlocale(LC_TIME_MASK, locname, (locale_t)0);

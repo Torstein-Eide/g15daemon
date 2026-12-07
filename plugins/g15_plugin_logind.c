@@ -398,9 +398,10 @@ static void run_command(const char *cmd) {
 static int logind_init(void *args) {
 	g15daemon_t *masterlist = (g15daemon_t*) args;
 	config_section_t *cfg = g15daemon_cfg_load_section(masterlist, "Idle Monitor");
+	char buf[1024];
 
-	idle_cmd = strdup(g15daemon_cfg_read_string(cfg, "Idle Command", ""));
-	active_cmd = strdup(g15daemon_cfg_read_string(cfg, "Active Command", ""));
+	idle_cmd = strdup(g15daemon_cfg_read_string(cfg, "Idle Command", "", buf, sizeof(buf)));
+	active_cmd = strdup(g15daemon_cfg_read_string(cfg, "Active Command", "", buf, sizeof(buf)));
 	wake_bright = g15daemon_cfg_read_bool(cfg, "Wake Bright", 0);
 	if(idle_cmd == NULL || active_cmd == NULL)
 		return G15_PLUGIN_QUIT;

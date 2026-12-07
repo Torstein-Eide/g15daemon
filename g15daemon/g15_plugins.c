@@ -260,7 +260,8 @@ int g15_plugin_load (g15daemon_t *masterlist, char *filename) {
 			free(plugin_args);
 			return -1;
 		}
-		if(strncasecmp("Load",g15daemon_cfg_read_string(plugin_cfg, plugin_args->info->name,"Load"),5)!=0){
+		char load[1024];
+		if(strncasecmp("Load",g15daemon_cfg_read_string(plugin_cfg, plugin_args->info->name,"Load",load,sizeof(load)),5)!=0){
 			g15daemon_log(LOG_NOTICE, "\"%s\" Plugin disabled in g15daemon.conf - not running\n",plugin_args->info->name);
 			g15daemon_dlclose_plugin(plugin_handle);
 			free(plugin_args);
@@ -388,8 +389,9 @@ int g15_open_all_plugins(g15daemon_t *masterlist, char *plugin_directory) {
 		for(i=0;i<count;i++){
 			char tmp[16];
 			char plugin_fname[1024];
+			char name[1024];
 			snprintf(tmp,sizeof(tmp),"%i",i);
-			snprintf(plugin_fname,sizeof(plugin_fname),"%s/%s",plugin_directory,g15daemon_cfg_read_string(load_cfg,tmp,""));
+			snprintf(plugin_fname,sizeof(plugin_fname),"%s/%s",plugin_directory,g15daemon_cfg_read_string(load_cfg,tmp,"",name,sizeof(name)));
 			g15_plugin_load(masterlist,plugin_fname);
 			g15daemon_msleep(20);
 		}

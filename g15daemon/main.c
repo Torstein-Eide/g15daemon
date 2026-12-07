@@ -182,7 +182,8 @@ int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 /* [Global] backlight level for `key`: 0-2, or -1 when empty (the default),
  * meaning g15daemon leaves the hardware's current level alone at startup */
 static int cfg_backlight_level(config_section_t *cfg, char *key) {
-	char *val = g15daemon_cfg_read_string(cfg, key, "");
+	char buf[1024];
+	char *val = g15daemon_cfg_read_string(cfg, key, "", buf, sizeof(buf));
 	int level;
 	if(!isdigit((unsigned char)val[0]))
 		return -1;
@@ -198,7 +199,8 @@ static int open_uinput(g15daemon_t *masterlist) {
 #ifdef HAVE_LINUX_UINPUT_H
 	static const char *paths[] = { "/dev/uinput", "/dev/input/uinput", "/dev/misc/uinput", NULL };
 	config_section_t *cfg = g15daemon_cfg_load_section(masterlist, "Keyboard OS Mapping (uinput)");
-	char *custom = g15daemon_cfg_read_string(cfg, "device", (char*)paths[1]);
+	char buf[1024];
+	char *custom = g15daemon_cfg_read_string(cfg, "device", (char*)paths[1], buf, sizeof(buf));
 	int i, fd = -1;
 	for(i = 0; paths[i] && fd < 0; i++)
 		fd = open(paths[i], O_RDWR | O_CLOEXEC);
