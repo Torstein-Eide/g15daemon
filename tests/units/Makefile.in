@@ -530,7 +530,7 @@ TESTS = $(check_PROGRAMS)
 foreground_SOURCES = foreground.c stubs_foreground.c stubs_foreground.h \
 	../../g15daemon/foreground.c ../../g15daemon/linked_lists.c
 
-foreground_CPPFLAGS = -DG15DAEMON_BUILD -Wall -I$(top_srcdir)/g15daemon
+foreground_CPPFLAGS = -DG15DAEMON_BUILD -Wall -I$(top_srcdir)/g15daemon -I$(top_srcdir)/libg15daemon_client
 foreground_LDADD = -lpthread
 all: all-am
 

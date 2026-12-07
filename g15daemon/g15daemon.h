@@ -43,6 +43,7 @@
 #include <sys/types.h>
 #include <syslog.h>
 #include <time.h>
+#include <g15daemon_client.h>
 
 /* Reusable millisecond timing pair, e.g.:
  *   struct g15_timer t; g15_timer_start(&t); ...; double ms = g15_timer_ms(&t);
@@ -65,18 +66,19 @@ static inline double g15_timer_ms(struct g15_timer *t) {
 	return (t1.tv_sec - t->t0.tv_sec) * 1000.0 + (t1.tv_nsec - t->t0.tv_nsec) / 1e6;
 }
 
-#define CLIENT_CMD_GET_KEYSTATE 'k'
-#define CLIENT_CMD_SWITCH_PRIORITIES 'p'
-#define CLIENT_CMD_NEVER_SELECT 'n'
-#define CLIENT_CMD_IS_FOREGROUND 'v'
-#define CLIENT_CMD_IS_USER_SELECTED 'u'
-#define CLIENT_CMD_BACKLIGHT 0x80
-#define CLIENT_CMD_KB_BACKLIGHT 0x8
-#define CLIENT_CMD_CONTRAST 0x40
-#define CLIENT_CMD_MKEY_LIGHTS 0x20
+/* the daemon's names for the client commands in g15daemon_client.h */
+#define CLIENT_CMD_GET_KEYSTATE G15DAEMON_GET_KEYSTATE
+#define CLIENT_CMD_SWITCH_PRIORITIES G15DAEMON_SWITCH_PRIORITIES
+#define CLIENT_CMD_NEVER_SELECT G15DAEMON_NEVER_SELECT
+#define CLIENT_CMD_IS_FOREGROUND G15DAEMON_IS_FOREGROUND
+#define CLIENT_CMD_IS_USER_SELECTED G15DAEMON_IS_USER_SELECTED
+#define CLIENT_CMD_BACKLIGHT G15DAEMON_BACKLIGHT
+#define CLIENT_CMD_KB_BACKLIGHT G15DAEMON_KB_BACKLIGHT
+#define CLIENT_CMD_CONTRAST G15DAEMON_CONTRAST
+#define CLIENT_CMD_MKEY_LIGHTS G15DAEMON_MKEYLEDS
 /* if the following CMD is sent from a client, G15Daemon will not send any MR or G? keypresses via uinput,
  * all M&G keys must be handled by the client.  If the client dies or exits, normal functions resume. */
-#define CLIENT_CMD_KEY_HANDLER 0x10
+#define CLIENT_CMD_KEY_HANDLER G15DAEMON_KEY_HANDLER
 
 enum {
 	/* plugin types - LCD plugins are provided with a lcd_t and keystates via EVENT when visible.
@@ -301,9 +303,6 @@ extern pthread_mutex_t g15lib_mutex;
  * on independent kernel devices (evdev vs fbdev/sysfs), so there is no
  * correctness reason to serialize them against each other. */
 extern pthread_mutex_t g15keys_mutex;
-
-/* server hello */
-#define SERV_HELO "G15 daemon HELLO"
 
 #ifdef G15DAEMON_BUILD
 /* internal g15daemon-only functions */

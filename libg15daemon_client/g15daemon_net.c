@@ -43,13 +43,12 @@
 
 #include <libg15.h>
 #include "g15daemon_client.h"
+#include "g15daemon_proto.h"
 
 #ifndef SO_PRIORITY
 	#define SO_PRIORITY 12
 #endif
 
-#define G15SERVER_PORT 15550
-#define G15SERVER_ADDR "127.0.0.1"
 int leaving = 0;
 
 const char *g15daemon_version () {
@@ -111,8 +110,8 @@ int new_g15_screen(int screentype){
 		return -1;
 	memset(&serv_addr, 0, sizeof(serv_addr));
 	serv_addr.sin_family      = AF_INET;
-	inet_aton (G15SERVER_ADDR, &serv_addr.sin_addr);
-	serv_addr.sin_port        = htons(G15SERVER_PORT);
+	inet_aton (G15PROTO_ADDR, &serv_addr.sin_addr);
+	serv_addr.sin_port        = htons(G15PROTO_PORT);
 
 	if (connect(g15screen_fd,(struct sockaddr *)&serv_addr,sizeof(serv_addr)) < 0)
 		return -1;
@@ -123,20 +122,20 @@ int new_g15_screen(int screentype){
 	}
 
 	memset(buffer,0,256);
-	if(g15_recv(g15screen_fd, buffer, 16)<0)
+	if(g15_recv(g15screen_fd, buffer, strlen(G15PROTO_HELLO))<0)
 		return -1;
 
 	/* here we check that we're really talking to the g15daemon */
-	if(strcmp(buffer,"G15 daemon HELLO") != 0)
+	if(strcmp(buffer,G15PROTO_HELLO) != 0)
 		return -1;
 	if(screentype == G15_TEXTBUF) /* txt buffer - not supported yet */
-		g15_send(g15screen_fd,"TBUF",4);
+		g15_send(g15screen_fd,G15PROTO_BUF_TEXT,G15PROTO_BUFTYPE_LEN);
 	else if(screentype == G15_WBMPBUF) /* wbmp buffer */
-		g15_send(g15screen_fd,"WBUF",4);
+		g15_send(g15screen_fd,G15PROTO_BUF_WBMP,G15PROTO_BUFTYPE_LEN);
 	else if(screentype == G15_G15RBUF)
-		g15_send(g15screen_fd,"RBUF",4);
+		g15_send(g15screen_fd,G15PROTO_BUF_G15R,G15PROTO_BUFTYPE_LEN);
 	else
-		g15_send(g15screen_fd,"GBUF",4);
+		g15_send(g15screen_fd,G15PROTO_BUF_PIXEL,G15PROTO_BUFTYPE_LEN);
 	return g15screen_fd;
 }
 

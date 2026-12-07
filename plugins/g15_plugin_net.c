@@ -44,6 +44,7 @@
 #include <g15daemon.h>
 #include "peer_ident.h"
 #include "foreground.h"
+#include "g15daemon_proto.h"
 
 /* the daemon's flag - a plugin-local copy was only set by the exit
  * function, which only ran once lcdserver_thread had returned, i.e. never,
@@ -59,10 +60,6 @@ static int client_threads = 0;
 #ifndef SO_PRIORITY
 	#define SO_PRIORITY 12
 #endif
-
-/* tcp server defines */
-#define LISTEN_PORT 15550
-#define LISTEN_ADDR "127.0.0.1"
 
 /* any more than this number of simultaneous clients will be rejected. */
 #define MAX_CLIENTS 10
@@ -205,8 +202,8 @@ static int init_sockserver(){
 	setsockopt(listening_socket, SOL_SOCKET, SO_PRIORITY, &tos, sizeof(tos));
 	memset(&servaddr, 0, sizeof(servaddr));
 	servaddr.sin_family      = AF_INET;
-	inet_aton (LISTEN_ADDR, &servaddr.sin_addr);
-	servaddr.sin_port        = htons(LISTEN_PORT);
+	inet_aton (G15PROTO_ADDR, &servaddr.sin_addr);
+	servaddr.sin_port        = htons(G15PROTO_PORT);
 	if (bind(listening_socket, (struct sockaddr *) &servaddr, sizeof(servaddr)) < 0 ) {
 		g15daemon_log(LOG_ERR, "error calling bind(): %s", strerror(errno));
 		return -1;
@@ -218,7 +215,7 @@ static int init_sockserver(){
 	return listening_socket;
 }
 
-static int g15_send(int sock, char *buf, unsigned int len){
+static int net_send(int sock, char *buf, unsigned int len){
 	int total = 0;
 	int retval = 0;
 	int bytesleft = len;
@@ -245,7 +242,7 @@ static int g15_send(int sock, char *buf, unsigned int len){
 	return retval==-1?-1:0;
 }
 
-static int g15_recv(lcdnode_t *lcdnode, int sock, char *buf, unsigned int len){
+static int net_recv(lcdnode_t *lcdnode, int sock, char *buf, unsigned int len){
 	int total = 0;
 	int retval = 0;
 	int msgret = 0;
@@ -284,10 +281,10 @@ static int g15_recv(lcdnode_t *lcdnode, int sock, char *buf, unsigned int len){
 	return total;
 }
 
-/* the client must send 6880 bytes for each lcd screen.  This thread will continue to copy data
+/* the client must send G15PROTO_FRAME_PIXEL bytes for each lcd screen.  This thread will continue to copy data
  * into the clients LCD buffer for as long as the connection remains open.
  * so, the client should open a socket, check to ensure that the server is a g15daemon,
- * and send multiple 6880 byte packets (1 for each screen update)
+ * and send multiple G15PROTO_FRAME_PIXEL byte packets (1 for each screen update)
  * once the client disconnects by closing the socket, the LCD buffer is
  * removed and will no longer be displayed.
  */
@@ -298,22 +295,22 @@ static void *lcd_client_thread(void *display) {
 	unsigned int width, height, buflen,header=4;
 
 	int client_sock = client_lcd->connection;
-	char helo[]=SERV_HELO;
-	unsigned char *tmpbuf=g15daemon_xmalloc(6880);
+	char helo[]=G15PROTO_HELLO;
+	unsigned char *tmpbuf=g15daemon_xmalloc(G15PROTO_FRAME_PIXEL);
 
-	if(g15_send(client_sock, (char*)helo, strlen(SERV_HELO))<0){
+	if(net_send(client_sock, (char*)helo, strlen(G15PROTO_HELLO))<0){
 		goto exitthread;
 	}
 
     /* check for requested buffer type.. we only handle pixel buffers atm */
-	if(g15_recv(g15node, client_sock,(char*)tmpbuf,4)<4)
+	if(net_recv(g15node, client_sock,(char*)tmpbuf,G15PROTO_BUFTYPE_LEN)<G15PROTO_BUFTYPE_LEN)
 		goto exitthread;
 
 	/* we will in the future handle txt buffers gracefully but for now we just hangup */
-	if(tmpbuf[0]=='G') {
+	if(tmpbuf[0]==G15PROTO_BUF_PIXEL[0]) {
 		while(!leaving) {
-			retval = g15_recv(g15node, client_sock,(char *)tmpbuf,6880);
-			if(retval!=6880){
+			retval = net_recv(g15node, client_sock,(char *)tmpbuf,G15PROTO_FRAME_PIXEL);
+			if(retval!=G15PROTO_FRAME_PIXEL){
 				break;
 			}
 			pthread_mutex_lock(&lcdlist_mutex);
@@ -323,10 +320,10 @@ static void *lcd_client_thread(void *display) {
 			pthread_mutex_unlock(&lcdlist_mutex);
 		}
 	}
-	else if (tmpbuf[0]=='R') { /* libg15render buffer */
+	else if (tmpbuf[0]==G15PROTO_BUF_G15R[0]) { /* libg15render buffer */
 		while(!leaving) {
-			retval = g15_recv(g15node, client_sock, (char *)tmpbuf, 1048);
-			if(retval != 1048) {
+			retval = net_recv(g15node, client_sock, (char *)tmpbuf, G15PROTO_FRAME_G15R);
+			if(retval != G15PROTO_FRAME_G15R) {
 				break;
 			}
 			pthread_mutex_lock(&lcdlist_mutex);
@@ -335,11 +332,11 @@ static void *lcd_client_thread(void *display) {
 			pthread_mutex_unlock(&lcdlist_mutex);
 		}
 	}
-	else if (tmpbuf[0]=='W'){ /* wbmp buffer - only 160 pixels wide is supported */
+	else if (tmpbuf[0]==G15PROTO_BUF_WBMP[0]){ /* wbmp buffer - only 160 pixels wide is supported */
 		while(!leaving) {
 			unsigned int extra;
-			retval = g15_recv(g15node, client_sock,(char*)tmpbuf, 865);
-			if(retval != 865)
+			retval = net_recv(g15node, client_sock,(char*)tmpbuf, G15PROTO_FRAME_WBMP);
+			if(retval != G15PROTO_FRAME_WBMP)
 				break;
 			/* WBMP: type, fixheader, then width and height as
 			 * multi-byte integers (7 bits per byte, high bit = more) */
@@ -356,15 +353,15 @@ static void *lcd_client_thread(void *display) {
 			if(width!=160) /* FIXME - we ought to scale images I suppose */
 				goto exitthread;
 			buflen = (width/8)*height;
-			if(buflen + header > 865) {
+			if(buflen + header > G15PROTO_FRAME_WBMP) {
 				/* read and drop the rest of a taller image, so the next
 				 * frame starts in the right place (this used to recv()
 				 * into NULL, which failed and left the stream out of
 				 * step) */
-				extra = buflen + header - 865;
-				if(g15_recv(g15node, client_sock, (char*)tmpbuf + 865, extra) != (int)extra)
+				extra = buflen + header - G15PROTO_FRAME_WBMP;
+				if(net_recv(g15node, client_sock, (char*)tmpbuf + G15PROTO_FRAME_WBMP, extra) != (int)extra)
 					break;
-				buflen = 865 - header;
+				buflen = G15PROTO_FRAME_WBMP - header;
 			}
 			if(buflen > sizeof(client_lcd->buf))
 				buflen = sizeof(client_lcd->buf);
@@ -482,7 +479,7 @@ static void lcdserver_thread(void *lcdlist){
 	g15daemon_t *masterlist = (g15daemon_t*) lcdlist ;
 	int g15_socket=-1;
 	if((g15_socket = init_sockserver())<0){
-		g15daemon_log(LOG_ERR,"Unable to initialise the server at port %i",LISTEN_PORT);
+		g15daemon_log(LOG_ERR,"Unable to initialise the server at port %i",G15PROTO_PORT);
 		return;
 	}
 	if (fcntl(g15_socket, F_SETFL, O_NONBLOCK) <0 ) {
