@@ -51,3 +51,9 @@ command writes the LEDs at once.
 **Screen state**: what a screen wants applied when it is in front: its
 frame (`lcd_t.buf`), contrast and M-key LEDs. `screen.c` sets it; the
 draw thread applies it.
+
+**Config store**: g15daemon.conf in memory (`cfg.c`). Sections hold
+keys; each value records its origin (`G15_CFG_FROM_FILE`, `_DEFAULT`,
+`_CHANGED`). At clean shutdown the store merges its defaults and
+changes into the file as it is on disk. Callers use the
+`g15daemon_cfg_*` calls only; values are copied out, never lent.

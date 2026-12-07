@@ -212,3 +212,5 @@
 * Change: The client protocol (port, hello, buffer types, frame sizes, command bytes) is defined once in libg15daemon_client/g15daemon_proto.h for the daemon and the client library, with unit tests; commands are now also decoded right on big-endian CPUs
 * BugFix: M-key LED, contrast and key-handler commands from clients now take the client-list lock (they raced the LCD thread), and the key handler's direct M-key LED write takes the libg15 lock; the contrast answer is one byte, so it is also right on big-endian CPUs
 * Change: A client frame identical to the one shown no longer causes an LCD write (the clock already worked this way)
+* BugFix: g15daemon.conf reads and writes from plugin threads are locked (plugin start-up raced the loader and the screen-priority writes), and changing a value no longer leaks the old one
+* Change (plugin API): g15daemon_cfg_read_string() copies the value into a caller buffer; new g15daemon_cfg_has_key(); uf_search_confitem() is no longer exported
