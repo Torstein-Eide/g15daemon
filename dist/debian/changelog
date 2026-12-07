@@ -15,6 +15,8 @@ g15daemon 3.1.2 buster; urgency=low
  * Edits to g15daemon.conf survive a restart
  * make check runs unit tests for the screen foreground rules
  * Client protocol defined once, with unit tests
+ * BugFix: Client LED, contrast and key-handler commands no longer race the LCD thread
+ * Change: Identical client frames no longer rewrite the LCD
 
 g15daemon 3.1.1 buster; urgency=low
  * BugFix: Digital clock colon and digit spacing

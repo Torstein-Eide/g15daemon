@@ -42,3 +42,12 @@ type sets (`G15PROTO_FRAME_*`).
 outside the frame stream. Its value is `G15DAEMON_*` in
 `g15daemon_client.h`; `g15proto_decode_cmd()` reads it. Some commands
 get a one-byte urgent answer.
+
+**Key handler**: the one client that takes all key presses
+(`G15DAEMON_KEY_HANDLER`, `g15daemon_t.remote_keyhandler_sock`). While
+it is set, keys do not go to uinput, and that client's M-key LED
+command writes the LEDs at once.
+
+**Screen state**: what a screen wants applied when it is in front: its
+frame (`lcd_t.buf`), contrast and M-key LEDs. `screen.c` sets it; the
+draw thread applies it.
