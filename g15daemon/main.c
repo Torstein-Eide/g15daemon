@@ -41,6 +41,7 @@
 #include <libg15render.h>
 #include "g15daemon.h"
 #include "sd_notify_util.h"
+#include "foreground.h"
 #ifndef LIBG15_VERSION
 	#define LIBG15_VERSION 1000
 #endif
@@ -128,7 +129,7 @@ int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 				else{
 					unsigned int unclick=g15daemon_gettime_ms();
 					if ((unclick-clicktime)<500) {
-						g15daemon_lcdnode_cycle(masterlist);
+						g15daemon_fg_cycle(masterlist);
 					}
 					else if(event_listener(lcd)){
 						plugin_event_t *clickevent=g15daemon_xmalloc(sizeof(plugin_event_t));
@@ -152,47 +153,12 @@ int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 			lcd_t *lcd = (lcd_t*)caller;
 			g15daemon_t* masterlist = lcd->masterlist;
 			if(value)
-				g15daemon_lcdnode_cycle(masterlist);
+				g15daemon_fg_cycle(masterlist);
 			break;
 		}
-		case G15_EVENT_REQ_PRIORITY: {
-			lcdnode_t *lcdnode=(lcdnode_t*)caller;
-			/* client wants to switch priorities */
-			pthread_mutex_lock(&lcdlist_mutex);
-			if(lcdnode->list->current != lcdnode){
-				lcdnode->last_priority = lcdnode->list->current;
-				/* a popup that asked for the foreground (it joined
-				 * behind the user's pick - see
-				 * g15daemon_lcdnode_add_named()) hands the LCD back
-				 * to this screen when it disconnects */
-				lcdnode->return_to = lcdnode->list->current;
-				lcdnode->list->current = lcdnode;
-				lcdnode->lcd->state_changed = 1;
-				g15daemon_log(LOG_INFO, "Screen \"%s\" requested the foreground, covering \"%s\"",
-					      g15daemon_screen_name(lcdnode->lcd),
-					      g15daemon_screen_name(lcdnode->return_to->lcd));
-			}
-			else {
-				if(lcdnode->list->current == lcdnode->last_priority){
-					lcdnode->list->current = lcdnode->list->current->prev;
-				}
-				else{
-				if(lcdnode->last_priority != NULL) {
-					lcdnode->list->current = lcdnode->last_priority;
-					lcdnode->last_priority = NULL;
-				}
-				else
-				lcdnode->list->current = lcdnode->list->current->prev;
-				}
-				lcdnode->list->current->lcd->state_changed = 1;
-				g15daemon_log(LOG_INFO, "Screen \"%s\" gave up the foreground to \"%s\"",
-					      g15daemon_screen_name(lcdnode->lcd),
-					      g15daemon_screen_name(lcdnode->list->current->lcd));
-			}
-			pthread_mutex_unlock(&lcdlist_mutex);
-			g15daemon_send_refresh((lcd_t*)lcdnode->list->current->lcd);
+		case G15_EVENT_REQ_PRIORITY:
+			g15daemon_fg_request((lcdnode_t*)caller);
 			break;
-		}
 		case G15_EVENT_VISIBILITY_CHANGED:
 			g15daemon_send_refresh((lcd_t*)caller);
 		default: {
@@ -288,7 +254,7 @@ static void *keyboard_watch_thread(void *lcdlist){
 		if(retval == G15_NO_ERROR && lastkeys != keypresses) {
 			/* held across the dispatch so the foreground node can't be
 			 * freed by a disconnecting client meanwhile (recursive - the
-			 * cycle key re-locks it in g15daemon_lcdnode_cycle()) */
+			 * cycle key re-locks it in g15daemon_fg_cycle()) */
 			pthread_mutex_lock(&lcdlist_mutex);
 			g15daemon_send_event(masterlist->current->lcd,G15_EVENT_KEYPRESS, keypresses);
 			pthread_mutex_unlock(&lcdlist_mutex);

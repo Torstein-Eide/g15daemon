@@ -453,7 +453,7 @@ static int g15_clientconnect (g15daemon_t **g15daemon, int listening_socket) {
 	pthread_mutex_unlock(&clients_mutex);
 
 	/* resolve the name first - it decides whether the new client may take
-	 * the foreground (see g15daemon_lcdnode_add_named()) */
+	 * the foreground (see g15daemon_fg_join()) */
 	g15_resolve_peer_name(conn_s, peer_name, sizeof(peer_name), &peer_pid);
 	clientnode = g15daemon_lcdnode_add_named(g15daemon, peer_name);
 	clientnode->lcd->connection = conn_s;

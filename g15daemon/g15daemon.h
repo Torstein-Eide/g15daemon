@@ -257,7 +257,7 @@ struct g15daemon_s {
 	configfile_t *config;
 	/* g15daemon.conf's [Screen Priority]: known apps and the screen last
 	 * picked with the cycle key - loaded once in main() before any thread
-	 * starts, only touched under lcdlist_mutex (linked_lists.c) */
+	 * starts, only touched under lcdlist_mutex (foreground.c) */
 	config_section_t *screen_cfg;
 	/* Backlight is global, not per-client: the hardware has one LCD and
 	 * one keyboard backlight, and per-client levels only ever meant the
@@ -371,8 +371,6 @@ void * g15daemon_dlopen_plugin(char *name,unsigned int library);
 int g15daemon_dlclose_plugin(void *handle) ;
 /* syslog wrapper */
 int g15daemon_log (int priority, const char *fmt, ...);
-/* cycle from displayed screen to next on list */
-void g15daemon_lcdnode_cycle(g15daemon_t *masterlist);
 /* global backlight control - 'which' is a G15_BACKLIGHT_* mask, level is
  * G15_BRIGHTNESS_*. Returns the previous level of the LCD backlight if it
  * is in 'which', else of the keyboard backlight. */
@@ -390,7 +388,7 @@ void g15daemon_sync_backlight(g15daemon_t *masterlist);
 /* add new screen */
 lcdnode_t *g15daemon_lcdnode_add(g15daemon_t **masterlist) ;
 /* add new screen for a named client - a known app doesn't take the
- * foreground from the screen the user last selected (linked_lists.c) */
+ * foreground from the screen the user last selected (foreground.c) */
 lcdnode_t *g15daemon_lcdnode_add_named(g15daemon_t **masterlist, const char *name);
 /* stable name of a screen: client process name or plugin name */
 const char *g15daemon_screen_name(lcd_t *lcd);
