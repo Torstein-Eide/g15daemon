@@ -71,52 +71,59 @@ plugin_info_t lcdclient_info[] = {
 	{G15_PLUGIN_NONE,               ""   , NULL,   0, NULL,            NULL,      NULL}
 };
 
-static void process_client_cmds(lcdnode_t *lcdnode, int sock, unsigned int *msgbuf, unsigned int len){
-	switch(msgbuf[0]){
-		case CLIENT_CMD_SWITCH_PRIORITIES: {
+static void process_client_cmds(lcdnode_t *lcdnode, int sock, unsigned char *msgbuf, unsigned int len){
+	unsigned char value;
+	switch(g15proto_decode_cmd(msgbuf[0], &value)){
+		case G15PROTO_CMD_SWITCH_PRIORITIES: {
 			g15daemon_send_event(lcdnode,G15_EVENT_REQ_PRIORITY,1);
 			break;
 		}
-		case CLIENT_CMD_NEVER_SELECT: { /* client can never be user-selected */
+		case G15PROTO_CMD_NEVER_SELECT: { /* client can never be user-selected */
 			g15daemon_fg_never_select(lcdnode);
 			break;
 		}
-		case CLIENT_CMD_IS_FOREGROUND:  { /* client wants to know if it's currently viewable */
+		case G15PROTO_CMD_IS_FOREGROUND:  { /* client wants to know if it's currently viewable */
 			memset(msgbuf,0,2);
 			msgbuf[0] = g15daemon_fg_is_front(lcdnode) ? '1' : '0';
 			send(sock,msgbuf,1,MSG_OOB);
 			break;
 		}
-		case CLIENT_CMD_IS_USER_SELECTED: { /* client wants to know if it was set to foreground by the user */
+		case G15PROTO_CMD_IS_USER_SELECTED: { /* client wants to know if it was set to foreground by the user */
 			msgbuf[0] = g15daemon_fg_is_user_selected(lcdnode) ? 1 : 0;
 			send(sock,msgbuf,1,MSG_OOB);
 			break;
 		}
-		default:
-		if(msgbuf[0] & CLIENT_CMD_MKEY_LIGHTS){ /* client wants to change the M-key backlights */
-			lcdnode->lcd->mkey_state = msgbuf[0]-0x20;
+		case G15PROTO_CMD_MKEY_LIGHTS: { /* client wants to change the M-key backlights */
+			lcdnode->lcd->mkey_state = value;
 			lcdnode->lcd->state_changed = 1;
 			//if the client is the keyhandler, allow full, direct control over the mled status
-		if(lcdnode->lcd->masterlist->remote_keyhandler_sock==lcdnode->lcd->connection)
-			setLEDs(msgbuf[0]-0x20);
-			}
-		else if (msgbuf[0] & CLIENT_CMD_KEY_HANDLER){
+			if(lcdnode->lcd->masterlist->remote_keyhandler_sock==lcdnode->lcd->connection)
+				setLEDs(value);
+			break;
+		}
+		case G15PROTO_CMD_KEY_HANDLER: {
 			g15daemon_log(LOG_DEBUG, "Client is taking over keystate");
 			lcdnode->list->remote_keyhandler_sock = sock;
 			g15daemon_log(LOG_NOTICE, "Client has taken over keystate");
+			break;
 		}
-		else if (msgbuf[0] & CLIENT_CMD_BACKLIGHT){ /* global, not per-client - see g15daemon_set_backlight() */
-			unsigned char retval = g15daemon_set_backlight(lcdnode->list, G15_BACKLIGHT_LCD, msgbuf[0]-0x80);
+		case G15PROTO_CMD_BACKLIGHT: { /* global, not per-client - see g15daemon_set_backlight() */
+			unsigned char retval = g15daemon_set_backlight(lcdnode->list, G15_BACKLIGHT_LCD, value);
 			send(sock,&retval,1,MSG_OOB);
+			break;
 		}
-		else if (msgbuf[0] & CLIENT_CMD_KB_BACKLIGHT){
-			g15daemon_set_backlight(lcdnode->list, G15_BACKLIGHT_KB, msgbuf[0]-0x8);
+		case G15PROTO_CMD_KB_BACKLIGHT: {
+			g15daemon_set_backlight(lcdnode->list, G15_BACKLIGHT_KB, value);
+			break;
 		}
-		else if (msgbuf[0] & CLIENT_CMD_CONTRAST){
+		case G15PROTO_CMD_CONTRAST: {
 			send(sock,&lcdnode->lcd->contrast_state,1,MSG_OOB);
-			lcdnode->lcd->contrast_state = msgbuf[0]-0x40;
+			lcdnode->lcd->contrast_state = value;
 			lcdnode->lcd->state_changed = 1;
+			break;
 		}
+		case G15PROTO_CMD_NONE:
+			break;
 	}
 }
 
@@ -248,7 +255,7 @@ static int net_recv(lcdnode_t *lcdnode, int sock, char *buf, unsigned int len){
 	int msgret = 0;
 	int bytesleft = len;
 	struct pollfd pfd[1];
-	unsigned int msgbuf[20];
+	unsigned char msgbuf[10];
 
 	while(total < len  && !leaving) {
 		memset(pfd,0,sizeof(pfd));

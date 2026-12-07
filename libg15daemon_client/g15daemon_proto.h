@@ -32,4 +32,54 @@
  * bytes plus G15_WIDTH x G15_HEIGHT bits */
 #define G15PROTO_FRAME_WBMP 865
 
+enum g15proto_cmd {
+	G15PROTO_CMD_NONE,
+	G15PROTO_CMD_SWITCH_PRIORITIES,
+	G15PROTO_CMD_NEVER_SELECT,
+	G15PROTO_CMD_IS_FOREGROUND,
+	G15PROTO_CMD_IS_USER_SELECTED,
+	G15PROTO_CMD_MKEY_LIGHTS,
+	G15PROTO_CMD_KEY_HANDLER,
+	G15PROTO_CMD_BACKLIGHT,
+	G15PROTO_CMD_KB_BACKLIGHT,
+	G15PROTO_CMD_CONTRAST
+};
+
+/* What a command byte from a client asks for. The letter commands are
+ * exact bytes. The others are G15DAEMON_<cmd> | value; *value is the
+ * byte minus the command bit, 0 for the rest. A byte with several of
+ * these bits is read as the first match in the order below. */
+static inline enum g15proto_cmd g15proto_decode_cmd(unsigned char byte, unsigned char *value) {
+	*value = 0;
+	switch(byte) {
+		case G15DAEMON_SWITCH_PRIORITIES:
+			return G15PROTO_CMD_SWITCH_PRIORITIES;
+		case G15DAEMON_NEVER_SELECT:
+			return G15PROTO_CMD_NEVER_SELECT;
+		case G15DAEMON_IS_FOREGROUND:
+			return G15PROTO_CMD_IS_FOREGROUND;
+		case G15DAEMON_IS_USER_SELECTED:
+			return G15PROTO_CMD_IS_USER_SELECTED;
+	}
+	if(byte & G15DAEMON_MKEYLEDS) {
+		*value = byte - G15DAEMON_MKEYLEDS;
+		return G15PROTO_CMD_MKEY_LIGHTS;
+	}
+	if(byte & G15DAEMON_KEY_HANDLER)
+		return G15PROTO_CMD_KEY_HANDLER;
+	if(byte & G15DAEMON_BACKLIGHT) {
+		*value = byte - G15DAEMON_BACKLIGHT;
+		return G15PROTO_CMD_BACKLIGHT;
+	}
+	if(byte & G15DAEMON_KB_BACKLIGHT) {
+		*value = byte - G15DAEMON_KB_BACKLIGHT;
+		return G15PROTO_CMD_KB_BACKLIGHT;
+	}
+	if(byte & G15DAEMON_CONTRAST) {
+		*value = byte - G15DAEMON_CONTRAST;
+		return G15PROTO_CMD_CONTRAST;
+	}
+	return G15PROTO_CMD_NONE;
+}
+
 #endif /* G15DAEMON_PROTO_H */
