@@ -21,3 +21,4 @@ tests/units/foreground
 *.trs
 tests/units/proto
 tests/units/screen
+tests/units/cfg
