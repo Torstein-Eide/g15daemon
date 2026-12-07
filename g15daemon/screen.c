@@ -56,3 +56,16 @@ unsigned char g15daemon_screen_set_contrast(lcd_t *lcd, unsigned int contrast) {
 	pthread_mutex_unlock(&lcdlist_mutex);
 	return old;
 }
+
+void g15daemon_screen_set_keyhandler(g15daemon_t *masterlist, int sock) {
+	pthread_mutex_lock(&lcdlist_mutex);
+	masterlist->remote_keyhandler_sock = sock;
+	pthread_mutex_unlock(&lcdlist_mutex);
+}
+
+void g15daemon_screen_clear_keyhandler(g15daemon_t *masterlist, int sock) {
+	pthread_mutex_lock(&lcdlist_mutex);
+	if(masterlist->remote_keyhandler_sock == sock)
+		masterlist->remote_keyhandler_sock = 0;
+	pthread_mutex_unlock(&lcdlist_mutex);
+}

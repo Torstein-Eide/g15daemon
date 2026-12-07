@@ -100,7 +100,7 @@ static void process_client_cmds(lcdnode_t *lcdnode, int sock, unsigned char *msg
 		}
 		case G15PROTO_CMD_KEY_HANDLER: {
 			g15daemon_log(LOG_DEBUG, "Client is taking over keystate");
-			lcdnode->list->remote_keyhandler_sock = sock;
+			g15daemon_screen_set_keyhandler(lcdnode->list, sock);
 			g15daemon_log(LOG_NOTICE, "Client has taken over keystate");
 			break;
 		}
@@ -368,10 +368,7 @@ exitthread:
 		 * masterlist pointer for the post-removal client-list log
 		 * before that happens. */
 		g15daemon_t *masterlist = client_lcd->masterlist;
-		pthread_mutex_lock(&lcdlist_mutex);
-		if(masterlist->remote_keyhandler_sock==client_sock)
-			masterlist->remote_keyhandler_sock=0;
-		pthread_mutex_unlock(&lcdlist_mutex);
+		g15daemon_screen_clear_keyhandler(masterlist, client_sock);
 		g15daemon_lcdnode_remove(display);
 		/* only now - key events are sent to lcd->connection under
 		 * lcdlist_mutex, and a closed fd number can be reused by the

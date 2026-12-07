@@ -17,5 +17,9 @@ void g15daemon_screen_set_mkeys(lcd_t *lcd, unsigned int mkeys);
 /* the contrast this screen wants when it is in front; returns the
  * previous one */
 unsigned char g15daemon_screen_set_contrast(lcd_t *lcd, unsigned int contrast);
+/* the client on sock takes all key presses (G15DAEMON_KEY_HANDLER) */
+void g15daemon_screen_set_keyhandler(g15daemon_t *masterlist, int sock);
+/* the client on sock is gone: it no longer takes the key presses */
+void g15daemon_screen_clear_keyhandler(g15daemon_t *masterlist, int sock);
 
 #endif /* G15DAEMON_SCREEN_H */
