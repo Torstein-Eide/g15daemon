@@ -6,6 +6,7 @@
 
 struct g15_keys {
 	unsigned long held;		/* keys down at the last step */
+	unsigned long pressed;		/* keys that went down at the last step */
 	unsigned int cycle_down_ms;	/* when the cycle key went down */
 };
 

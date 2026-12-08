@@ -232,6 +232,9 @@ typedef struct plugin_event_s {
 	unsigned int event;
 	unsigned long value;
 	lcd_t *lcd;
+	/* G15_EVENT_KEYPRESS: the keys in value that went down with this
+	 * event; value holds every key that is down */
+	unsigned long pressed;
 }
 plugin_event_s;
 

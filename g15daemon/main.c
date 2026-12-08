@@ -88,6 +88,7 @@ int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 				newevent->event = event;
 				newevent->value = value;
 				newevent->lcd = lcd;
+				newevent->pressed = keys.pressed;
 				if(plugin_listener)
 					(*plugin_listener)((void*)newevent);
 				/* hack - keyboard events are always sent from the foreground even when they aren't
@@ -101,7 +102,7 @@ int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 					/* non-blocking - sent with lcdlist_mutex held */
 					g15daemon_send_key(lcd->masterlist->remote_keyhandler_sock, newevent->value);
 				}
-				if(value & G15_KEY_LIGHT){ // the backlight key was pressed - cycle the LCD level
+				if(keys.pressed & G15_KEY_LIGHT){ // the backlight key was pressed - cycle the LCD level
 					/* only reported by libg15's libusb backend - on Linux the
 					 * kernel driver handles the light key itself. The keyboard
 					 * light is left to UPower/the hardware, see
@@ -109,13 +110,13 @@ int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 					g15daemon_set_backlight(lcd->masterlist, G15_BACKLIGHT_LCD,
 								(lcd->masterlist->lcd_backlight_state + 1) % 3);
 				}
-				if(value & (G15_KEY_M1|G15_KEY_M2|G15_KEY_M3)) {
+				if(keys.pressed & (G15_KEY_M1|G15_KEY_M2|G15_KEY_M3)) {
 					pthread_mutex_lock(&g15lib_mutex);
-					if(value & G15_KEY_M1)
+					if(keys.pressed & G15_KEY_M1)
 						setLEDs(G15_LED_M1);
-					if(value & G15_KEY_M2)
+					if(keys.pressed & G15_KEY_M2)
 						setLEDs(G15_LED_M2);
-					if(value & G15_KEY_M3)
+					if(keys.pressed & G15_KEY_M3)
 						setLEDs(G15_LED_M3);
 					pthread_mutex_unlock(&g15lib_mutex);
 				}
@@ -132,10 +133,12 @@ int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 					clickevent->event = event;
 					clickevent->value = value|cycle_key;
 					clickevent->lcd = lcd;
+					clickevent->pressed = cycle_key;
 					(*plugin_listener)((void*)clickevent);
 					clickevent->event = event;
 					clickevent->value = value&~cycle_key;
 					clickevent->lcd = lcd;
+					clickevent->pressed = 0;
 					(*plugin_listener)((void*)clickevent);
 					free(clickevent);
 				}
@@ -167,6 +170,7 @@ int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 			newevent->event = event;
 			newevent->value = value;
 			newevent->lcd = lcd;
+			newevent->pressed = 0;
 			(*plugin_listener)((void*)newevent);
 			free(newevent);
 		}

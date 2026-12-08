@@ -407,7 +407,7 @@ static int myeventhandler(plugin_event_t *myevent){
 	switch (myevent->event){
 		case G15_EVENT_KEYPRESS:
 		clockcfg = g15daemon_cfg_load_section(lcd->masterlist,"Clock");
-			if(myevent->value & G15_KEY_L2){
+			if(myevent->pressed & G15_KEY_L2){
 				// main screen: digital -> digital with seconds -> analog,
 				// keeping the date setting
 				if(digital && !digitalsecs)
@@ -419,7 +419,7 @@ static int myeventhandler(plugin_event_t *myevent){
 				g15daemon_cfg_write_bool(clockcfg, "Digital", digital);
 				g15daemon_cfg_write_bool(clockcfg, "Digital Seconds", digitalsecs);
 			}
-			if(myevent->value & G15_KEY_L3) {
+			if(myevent->pressed & G15_KEY_L3) {
 				showdate = 1^showdate;
 				g15daemon_cfg_write_bool(clockcfg, "ShowDate", showdate);
 			}

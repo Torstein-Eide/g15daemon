@@ -54,6 +54,19 @@ static void test_mr_as_cycle_key(void) {
 	CHECK(g15daemon_keys_step(&k, G15_KEY_L1, G15_KEY_MR, 20) == G15_KEYS_CYCLE);
 }
 
+/* a key held down while another one changes is not pressed again */
+static void test_pressed_is_the_edge(void) {
+	setup();
+	g15daemon_keys_step(&k, G15_KEY_L2, CK, 0);
+	CHECK(k.pressed == G15_KEY_L2);
+	g15daemon_keys_step(&k, G15_KEY_L2|G15_KEY_G1, CK, 10);
+	CHECK(k.pressed == G15_KEY_G1);
+	g15daemon_keys_step(&k, G15_KEY_L2, CK, 20);
+	CHECK(k.pressed == 0);
+	g15daemon_keys_step(&k, 0, CK, 30);
+	CHECK(k.pressed == 0);
+}
+
 /* today's behaviour: while the cycle key is down, other key changes are
  * not forwarded, and each one restarts the tap timer */
 static void test_keys_while_cycle_down(void) {
@@ -71,6 +84,7 @@ int main(void) {
 	test_hold_goes_to_screen();
 	test_tap_across_clock_wrap();
 	test_mr_as_cycle_key();
+	test_pressed_is_the_edge();
 	test_keys_while_cycle_down();
 	if(failures)
 		fprintf(stderr, "%d check(s) failed\n", failures);

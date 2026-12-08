@@ -28,6 +28,7 @@ enum g15_keys_action g15daemon_keys_step(struct g15_keys *k, unsigned long keys,
 					 unsigned long cycle_key, unsigned int now_ms) {
 	enum g15_keys_action action;
 
+	k->pressed = keys & ~k->held;
 	if(!(keys & cycle_key) && !(k->held & cycle_key))
 		action = G15_KEYS_FORWARD;
 	else if(keys & cycle_key) {
