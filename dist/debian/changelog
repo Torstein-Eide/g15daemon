@@ -19,6 +19,7 @@ g15daemon 3.1.2 buster; urgency=low
  * Change: Identical client frames no longer rewrite the LCD
  * BugFix: Config access from plugin threads locked; no leak on config updates
  * BugFix: Clock and light keys act once per press, not while held
+ * make check runs unit tests for the backlight rules
  * Change: Plugin API: g15daemon_cfg_read_string() copies into a buffer, new g15daemon_cfg_has_key()
 
 g15daemon 3.1.1 buster; urgency=low

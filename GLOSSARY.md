@@ -70,3 +70,12 @@ changes.
 press is a tap and cycles the screens. A longer one is a hold: the
 screen in front gets a press and a release of the cycle key instead.
 `g15daemon_keys_step()` decides.
+
+**Backlight level**: the global LCD and keyboard light levels
+(`g15daemon_t.lcd_backlight_state`, `kb_backlight_state`, 0-2), set
+only through `backlight.c`. They are what the user wants, also while
+the light is forced dark.
+
+**Idle dark**: lights forced dark without a change to their level
+(`g15daemon_t.backlight_idle`): the LCD while the session is idle and
+at poweroff (`g15_plugin_logind.c`). On wake the level comes back.
