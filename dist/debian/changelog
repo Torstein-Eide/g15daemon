@@ -1,3 +1,13 @@
+g15daemon 3.1.3 buster; urgency=low
+ * make check runs unit tests for the screen foreground rules
+ * Client protocol defined once, with unit tests
+ * BugFix: Client LED, contrast and key-handler commands no longer race the LCD thread
+ * Change: Identical client frames no longer rewrite the LCD
+ * BugFix: Config access from plugin threads locked; no leak on config updates
+ * BugFix: Clock and light keys act once per press, not while held
+ * make check runs unit tests for the backlight rules
+ * Change: Plugin API: g15daemon_cfg_read_string() copies into a buffer, new g15daemon_cfg_has_key()
+
 g15daemon 3.1.2 buster; urgency=low
  * BugFix: Config values containing ":" or "=" no longer truncated
  * BugFix: Keyboard unplug or a static screen no longer trips the systemd watchdog
@@ -13,14 +23,6 @@ g15daemon 3.1.2 buster; urgency=low
  * configure keeps the CPPFLAGS passed to it
  * Quick key taps no longer lost
  * Edits to g15daemon.conf survive a restart
- * make check runs unit tests for the screen foreground rules
- * Client protocol defined once, with unit tests
- * BugFix: Client LED, contrast and key-handler commands no longer race the LCD thread
- * Change: Identical client frames no longer rewrite the LCD
- * BugFix: Config access from plugin threads locked; no leak on config updates
- * BugFix: Clock and light keys act once per press, not while held
- * make check runs unit tests for the backlight rules
- * Change: Plugin API: g15daemon_cfg_read_string() copies into a buffer, new g15daemon_cfg_has_key()
 
 g15daemon 3.1.1 buster; urgency=low
  * BugFix: Digital clock colon and digit spacing
