@@ -42,6 +42,7 @@
 #include "g15daemon.h"
 #include "sd_notify_util.h"
 #include "foreground.h"
+#include "keys.h"
 #include "cfg.h"
 #ifndef LIBG15_VERSION
 	#define LIBG15_VERSION 1000
@@ -75,9 +76,10 @@ static int *(*event_listener(lcd_t *lcd))(plugin_event_t *) {
 int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 	switch(event) {
 		case G15_EVENT_KEYPRESS: {
-			static unsigned long lastkeys;
-			if(!(value & cycle_key) && !(lastkeys & cycle_key)){
-				lcd_t *lcd = (lcd_t*)caller;
+			static struct g15_keys keys;
+			lcd_t *lcd = (lcd_t*)caller;
+			switch(g15daemon_keys_step(&keys, value, cycle_key, g15daemon_gettime_ms())) {
+			case G15_KEYS_FORWARD: {
 				/* no handler (bare placeholder screen): the keys still go
 				 * to uinput / the key handler below - this used to break
 				 * out, so G-keys did nothing while it was in front */
@@ -118,36 +120,29 @@ int g15daemon_send_event(void *caller, unsigned int event, unsigned long value){
 					pthread_mutex_unlock(&g15lib_mutex);
 				}
 				free(newevent);
+				break;
 			}
-			else{
-				/* hacky attempt to double-time the use of L1, if the key is pressed less than half a second, it cycles the screens.  If held for longer, the key is sent to the application for use instead */
-				lcd_t *lcd = (lcd_t*)caller;
-				g15daemon_t* masterlist = lcd->masterlist;
-				static unsigned int clicktime;
-				if(value & cycle_key) {
-					clicktime=g15daemon_gettime_ms();
+			case G15_KEYS_CYCLE:
+				g15daemon_fg_cycle(lcd->masterlist);
+				break;
+			case G15_KEYS_HOLD:
+				if(event_listener(lcd)){
+					plugin_event_t *clickevent=g15daemon_xmalloc(sizeof(plugin_event_t));
+					int *(*plugin_listener)(plugin_event_t *clickevent) = event_listener(lcd);
+					clickevent->event = event;
+					clickevent->value = value|cycle_key;
+					clickevent->lcd = lcd;
+					(*plugin_listener)((void*)clickevent);
+					clickevent->event = event;
+					clickevent->value = value&~cycle_key;
+					clickevent->lcd = lcd;
+					(*plugin_listener)((void*)clickevent);
+					free(clickevent);
 				}
-				else{
-					unsigned int unclick=g15daemon_gettime_ms();
-					if ((unclick-clicktime)<500) {
-						g15daemon_fg_cycle(masterlist);
-					}
-					else if(event_listener(lcd)){
-						plugin_event_t *clickevent=g15daemon_xmalloc(sizeof(plugin_event_t));
-						int *(*plugin_listener)(plugin_event_t *clickevent) = event_listener(lcd);
-						clickevent->event = event;
-						clickevent->value = value|cycle_key;
-						clickevent->lcd = lcd;
-						(*plugin_listener)((void*)clickevent);
-						clickevent->event = event;
-						clickevent->value = value&~cycle_key;
-						clickevent->lcd = lcd;
-						(*plugin_listener)((void*)clickevent);
-						free(clickevent);
-					}
-				}
+				break;
+			case G15_KEYS_NONE:
+				break;
 			}
-			lastkeys = value;
 			break;
 		}
 		case G15_EVENT_CYCLE_PRIORITY:{
