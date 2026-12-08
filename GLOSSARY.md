@@ -57,3 +57,16 @@ keys; each value records its origin (`G15_CFG_FROM_FILE`, `_DEFAULT`,
 `_CHANGED`). At clean shutdown the store merges its defaults and
 changes into the file as it is on disk. Callers use the
 `g15daemon_cfg_*` calls only; values are copied out, never lent.
+
+**Held keys**: every key that is down, as a `G15_KEY_*` mask. Plugins
+get it in `plugin_event_t.value`, and clients on the wire get it.
+
+**Pressed keys**: the held keys that went down with this event
+(`plugin_event_t.pressed`, found by `keys.c`). Act on these, not on
+the held keys, or a key held down acts again each time another key
+changes.
+
+**Tap and hold**: a release of the cycle key less than 500 ms after its
+press is a tap and cycles the screens. A longer one is a hold: the
+screen in front gets a press and a release of the cycle key instead.
+`g15daemon_keys_step()` decides.
