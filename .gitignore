@@ -18,6 +18,7 @@ g15daemon/g15daemontest
 .dirstamp
 tests/units/foreground
 tests/units/keys
+tests/units/backlight
 *.log
 *.trs
 tests/units/proto
