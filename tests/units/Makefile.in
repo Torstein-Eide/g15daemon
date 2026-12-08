@@ -90,8 +90,8 @@ POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
 target_triplet = @target@
-check_PROGRAMS = foreground$(EXEEXT) proto$(EXEEXT) screen$(EXEEXT) \
-	cfg$(EXEEXT)
+check_PROGRAMS = foreground$(EXEEXT) keys$(EXEEXT) proto$(EXEEXT) \
+	screen$(EXEEXT) cfg$(EXEEXT)
 subdir = tests/units
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
@@ -117,6 +117,10 @@ am_foreground_OBJECTS = foreground-foreground.$(OBJEXT) \
 	../../g15daemon/foreground-linked_lists.$(OBJEXT)
 foreground_OBJECTS = $(am_foreground_OBJECTS)
 foreground_DEPENDENCIES =
+am_keys_OBJECTS = keys-keys.$(OBJEXT) \
+	../../g15daemon/keys-keys.$(OBJEXT)
+keys_OBJECTS = $(am_keys_OBJECTS)
+keys_LDADD = $(LDADD)
 am_proto_OBJECTS = proto-proto.$(OBJEXT)
 proto_OBJECTS = $(am_proto_OBJECTS)
 proto_LDADD = $(LDADD)
@@ -143,11 +147,13 @@ am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ../../g15daemon/$(DEPDIR)/cfg-cfg.Po \
 	../../g15daemon/$(DEPDIR)/foreground-foreground.Po \
 	../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po \
+	../../g15daemon/$(DEPDIR)/keys-keys.Po \
 	../../g15daemon/$(DEPDIR)/screen-screen.Po \
 	./$(DEPDIR)/cfg-cfg.Po ./$(DEPDIR)/cfg-stubs_cfg.Po \
 	./$(DEPDIR)/foreground-foreground.Po \
 	./$(DEPDIR)/foreground-stubs_foreground.Po \
-	./$(DEPDIR)/proto-proto.Po ./$(DEPDIR)/screen-screen.Po \
+	./$(DEPDIR)/keys-keys.Po ./$(DEPDIR)/proto-proto.Po \
+	./$(DEPDIR)/screen-screen.Po \
 	./$(DEPDIR)/screen-stubs_screen.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
@@ -168,10 +174,10 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(cfg_SOURCES) $(foreground_SOURCES) $(proto_SOURCES) \
-	$(screen_SOURCES)
-DIST_SOURCES = $(cfg_SOURCES) $(foreground_SOURCES) $(proto_SOURCES) \
-	$(screen_SOURCES)
+SOURCES = $(cfg_SOURCES) $(foreground_SOURCES) $(keys_SOURCES) \
+	$(proto_SOURCES) $(screen_SOURCES)
+DIST_SOURCES = $(cfg_SOURCES) $(foreground_SOURCES) $(keys_SOURCES) \
+	$(proto_SOURCES) $(screen_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -543,7 +549,7 @@ top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 
 # subdir-objects with per-program flags: each test has the name of its
-# module (foreground.c, screen.c, cfg.c), and their objects must not share one name
+# module (foreground.c, keys.c, screen.c, cfg.c), and their objects must not share one name
 AUTOMAKE_OPTIONS = subdir-objects
 TESTS = $(check_PROGRAMS)
 foreground_SOURCES = foreground.c stubs_foreground.c stubs_foreground.h \
@@ -551,6 +557,8 @@ foreground_SOURCES = foreground.c stubs_foreground.c stubs_foreground.h \
 
 foreground_CPPFLAGS = -DG15DAEMON_BUILD -Wall -I$(top_srcdir)/g15daemon -I$(top_srcdir)/libg15daemon_client
 foreground_LDADD = -lpthread
+keys_SOURCES = keys.c ../../g15daemon/keys.c
+keys_CPPFLAGS = -Wall -I$(top_srcdir)/g15daemon
 proto_SOURCES = proto.c
 proto_CPPFLAGS = -Wall -I$(top_srcdir)/libg15daemon_client
 screen_SOURCES = screen.c stubs_screen.c stubs_screen.h ../../g15daemon/screen.c
@@ -618,6 +626,12 @@ cfg$(EXEEXT): $(cfg_OBJECTS) $(cfg_DEPENDENCIES) $(EXTRA_cfg_DEPENDENCIES)
 foreground$(EXEEXT): $(foreground_OBJECTS) $(foreground_DEPENDENCIES) $(EXTRA_foreground_DEPENDENCIES) 
 	@rm -f foreground$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(foreground_OBJECTS) $(foreground_LDADD) $(LIBS)
+../../g15daemon/keys-keys.$(OBJEXT): ../../g15daemon/$(am__dirstamp) \
+	../../g15daemon/$(DEPDIR)/$(am__dirstamp)
+
+keys$(EXEEXT): $(keys_OBJECTS) $(keys_DEPENDENCIES) $(EXTRA_keys_DEPENDENCIES) 
+	@rm -f keys$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(keys_OBJECTS) $(keys_LDADD) $(LIBS)
 
 proto$(EXEEXT): $(proto_OBJECTS) $(proto_DEPENDENCIES) $(EXTRA_proto_DEPENDENCIES) 
 	@rm -f proto$(EXEEXT)
@@ -640,11 +654,13 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@../../g15daemon/$(DEPDIR)/cfg-cfg.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@../../g15daemon/$(DEPDIR)/foreground-foreground.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@../../g15daemon/$(DEPDIR)/keys-keys.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@../../g15daemon/$(DEPDIR)/screen-screen.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cfg-cfg.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cfg-stubs_cfg.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/foreground-foreground.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/foreground-stubs_foreground.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/keys-keys.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/proto-proto.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/screen-screen.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/screen-stubs_screen.Po@am__quote@ # am--include-marker
@@ -776,6 +792,34 @@ foreground-stubs_foreground.obj: stubs_foreground.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='../../g15daemon/linked_lists.c' object='../../g15daemon/foreground-linked_lists.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(foreground_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o ../../g15daemon/foreground-linked_lists.obj `if test -f '../../g15daemon/linked_lists.c'; then $(CYGPATH_W) '../../g15daemon/linked_lists.c'; else $(CYGPATH_W) '$(srcdir)/../../g15daemon/linked_lists.c'; fi`
+
+keys-keys.o: keys.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(keys_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT keys-keys.o -MD -MP -MF $(DEPDIR)/keys-keys.Tpo -c -o keys-keys.o `test -f 'keys.c' || echo '$(srcdir)/'`keys.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/keys-keys.Tpo $(DEPDIR)/keys-keys.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='keys.c' object='keys-keys.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(keys_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o keys-keys.o `test -f 'keys.c' || echo '$(srcdir)/'`keys.c
+
+keys-keys.obj: keys.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(keys_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT keys-keys.obj -MD -MP -MF $(DEPDIR)/keys-keys.Tpo -c -o keys-keys.obj `if test -f 'keys.c'; then $(CYGPATH_W) 'keys.c'; else $(CYGPATH_W) '$(srcdir)/keys.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/keys-keys.Tpo $(DEPDIR)/keys-keys.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='keys.c' object='keys-keys.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(keys_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o keys-keys.obj `if test -f 'keys.c'; then $(CYGPATH_W) 'keys.c'; else $(CYGPATH_W) '$(srcdir)/keys.c'; fi`
+
+../../g15daemon/keys-keys.o: ../../g15daemon/keys.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(keys_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT ../../g15daemon/keys-keys.o -MD -MP -MF ../../g15daemon/$(DEPDIR)/keys-keys.Tpo -c -o ../../g15daemon/keys-keys.o `test -f '../../g15daemon/keys.c' || echo '$(srcdir)/'`../../g15daemon/keys.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) ../../g15daemon/$(DEPDIR)/keys-keys.Tpo ../../g15daemon/$(DEPDIR)/keys-keys.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='../../g15daemon/keys.c' object='../../g15daemon/keys-keys.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(keys_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o ../../g15daemon/keys-keys.o `test -f '../../g15daemon/keys.c' || echo '$(srcdir)/'`../../g15daemon/keys.c
+
+../../g15daemon/keys-keys.obj: ../../g15daemon/keys.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(keys_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT ../../g15daemon/keys-keys.obj -MD -MP -MF ../../g15daemon/$(DEPDIR)/keys-keys.Tpo -c -o ../../g15daemon/keys-keys.obj `if test -f '../../g15daemon/keys.c'; then $(CYGPATH_W) '../../g15daemon/keys.c'; else $(CYGPATH_W) '$(srcdir)/../../g15daemon/keys.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) ../../g15daemon/$(DEPDIR)/keys-keys.Tpo ../../g15daemon/$(DEPDIR)/keys-keys.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='../../g15daemon/keys.c' object='../../g15daemon/keys-keys.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(keys_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o ../../g15daemon/keys-keys.obj `if test -f '../../g15daemon/keys.c'; then $(CYGPATH_W) '../../g15daemon/keys.c'; else $(CYGPATH_W) '$(srcdir)/../../g15daemon/keys.c'; fi`
 
 proto-proto.o: proto.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(proto_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT proto-proto.o -MD -MP -MF $(DEPDIR)/proto-proto.Tpo -c -o proto-proto.o `test -f 'proto.c' || echo '$(srcdir)/'`proto.c
@@ -1064,6 +1108,13 @@ foreground.log: foreground$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+keys.log: keys$(EXEEXT)
+	@p='keys$(EXEEXT)'; \
+	b='keys'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 proto.log: proto$(EXEEXT)
 	@p='proto$(EXEEXT)'; \
 	b='proto'; \
@@ -1183,11 +1234,13 @@ distclean: distclean-am
 	-rm -f ../../g15daemon/$(DEPDIR)/cfg-cfg.Po
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-foreground.Po
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po
+	-rm -f ../../g15daemon/$(DEPDIR)/keys-keys.Po
 	-rm -f ../../g15daemon/$(DEPDIR)/screen-screen.Po
 	-rm -f ./$(DEPDIR)/cfg-cfg.Po
 	-rm -f ./$(DEPDIR)/cfg-stubs_cfg.Po
 	-rm -f ./$(DEPDIR)/foreground-foreground.Po
 	-rm -f ./$(DEPDIR)/foreground-stubs_foreground.Po
+	-rm -f ./$(DEPDIR)/keys-keys.Po
 	-rm -f ./$(DEPDIR)/proto-proto.Po
 	-rm -f ./$(DEPDIR)/screen-screen.Po
 	-rm -f ./$(DEPDIR)/screen-stubs_screen.Po
@@ -1239,11 +1292,13 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ../../g15daemon/$(DEPDIR)/cfg-cfg.Po
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-foreground.Po
 	-rm -f ../../g15daemon/$(DEPDIR)/foreground-linked_lists.Po
+	-rm -f ../../g15daemon/$(DEPDIR)/keys-keys.Po
 	-rm -f ../../g15daemon/$(DEPDIR)/screen-screen.Po
 	-rm -f ./$(DEPDIR)/cfg-cfg.Po
 	-rm -f ./$(DEPDIR)/cfg-stubs_cfg.Po
 	-rm -f ./$(DEPDIR)/foreground-foreground.Po
 	-rm -f ./$(DEPDIR)/foreground-stubs_foreground.Po
+	-rm -f ./$(DEPDIR)/keys-keys.Po
 	-rm -f ./$(DEPDIR)/proto-proto.Po
 	-rm -f ./$(DEPDIR)/screen-screen.Po
 	-rm -f ./$(DEPDIR)/screen-stubs_screen.Po

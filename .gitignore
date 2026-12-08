@@ -17,6 +17,7 @@ g15daemon/g15daemontest
 /CLAUDE.md
 .dirstamp
 tests/units/foreground
+tests/units/keys
 *.log
 *.trs
 tests/units/proto
