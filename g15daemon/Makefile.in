@@ -109,8 +109,8 @@ am__installdirs = "$(DESTDIR)$(sbindir)" "$(DESTDIR)$(includedir)"
 PROGRAMS = $(noinst_PROGRAMS) $(sbin_PROGRAMS)
 am_g15daemon_OBJECTS = utility_funcs.$(OBJEXT) main.$(OBJEXT) \
 	linked_lists.$(OBJEXT) foreground.$(OBJEXT) keys.$(OBJEXT) \
-	screen.$(OBJEXT) cfg.$(OBJEXT) g15_plugins.$(OBJEXT) \
-	sd_notify_util.$(OBJEXT)
+	backlight.$(OBJEXT) screen.$(OBJEXT) cfg.$(OBJEXT) \
+	g15_plugins.$(OBJEXT) sd_notify_util.$(OBJEXT)
 g15daemon_OBJECTS = $(am_g15daemon_OBJECTS)
 am__DEPENDENCIES_1 =
 g15daemon_DEPENDENCIES = $(am__DEPENDENCIES_1)
@@ -140,11 +140,12 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = ./$(DEPDIR)/cfg.Po ./$(DEPDIR)/foreground.Po \
-	./$(DEPDIR)/g15_plugins.Po ./$(DEPDIR)/keys.Po \
-	./$(DEPDIR)/lcdclient_test.Po ./$(DEPDIR)/linked_lists.Po \
-	./$(DEPDIR)/main.Po ./$(DEPDIR)/screen.Po \
-	./$(DEPDIR)/sd_notify_util.Po ./$(DEPDIR)/utility_funcs.Po
+am__depfiles_remade = ./$(DEPDIR)/backlight.Po ./$(DEPDIR)/cfg.Po \
+	./$(DEPDIR)/foreground.Po ./$(DEPDIR)/g15_plugins.Po \
+	./$(DEPDIR)/keys.Po ./$(DEPDIR)/lcdclient_test.Po \
+	./$(DEPDIR)/linked_lists.Po ./$(DEPDIR)/main.Po \
+	./$(DEPDIR)/screen.Po ./$(DEPDIR)/sd_notify_util.Po \
+	./$(DEPDIR)/utility_funcs.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -353,7 +354,7 @@ top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 METASOURCES = AUTO
 noinst_HEADERS = g15logo.h
-g15daemon_SOURCES = utility_funcs.c g15daemon.h main.c linked_lists.c foreground.c foreground.h keys.c keys.h screen.c screen.h cfg.c cfg.h g15_plugins.c sd_notify_util.c sd_notify_util.h
+g15daemon_SOURCES = utility_funcs.c g15daemon.h main.c linked_lists.c foreground.c foreground.h keys.c keys.h backlight.c backlight.h screen.c screen.h cfg.c cfg.h g15_plugins.c sd_notify_util.c sd_notify_util.h
 g15daemon_LDADD = -ldl $(LIBSYSTEMD_LIBS)
 g15daemon_LDFLAGS = -rdynamic
 g15daemontest_SOURCES = lcdclient_test.c
@@ -456,6 +457,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/backlight.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cfg.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/foreground.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/g15_plugins.Po@am__quote@ # am--include-marker
@@ -649,6 +651,7 @@ clean-am: clean-generic clean-libtool clean-noinstPROGRAMS \
 	clean-sbinPROGRAMS mostlyclean-am
 
 distclean: distclean-am
+	-rm -f ./$(DEPDIR)/backlight.Po
 	-rm -f ./$(DEPDIR)/cfg.Po
 	-rm -f ./$(DEPDIR)/foreground.Po
 	-rm -f ./$(DEPDIR)/g15_plugins.Po
@@ -704,6 +707,7 @@ install-ps-am:
 installcheck-am:
 
 maintainer-clean: maintainer-clean-am
+	-rm -f ./$(DEPDIR)/backlight.Po
 	-rm -f ./$(DEPDIR)/cfg.Po
 	-rm -f ./$(DEPDIR)/foreground.Po
 	-rm -f ./$(DEPDIR)/g15_plugins.Po

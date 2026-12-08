@@ -268,7 +268,7 @@ struct g15daemon_s {
 	 * one keyboard backlight, and per-client levels only ever meant the
 	 * light flickering between clients' choices on every screen switch.
 	 * Change these only through g15daemon_set_backlight()/
-	 * g15daemon_set_backlight_idle() (utility_funcs.c), which serialize
+	 * g15daemon_set_backlight_idle() (backlight.c), which serialize
 	 * updates and push them to the hardware. */
 	unsigned int lcd_backlight_state;
 	unsigned int kb_backlight_state;

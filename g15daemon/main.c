@@ -43,6 +43,7 @@
 #include "sd_notify_util.h"
 #include "foreground.h"
 #include "keys.h"
+#include "backlight.h"
 #include "cfg.h"
 #ifndef LIBG15_VERSION
 	#define LIBG15_VERSION 1000
@@ -210,30 +211,6 @@ static int open_uinput(g15daemon_t *masterlist) {
 	(void)masterlist;
 	return -1;
 #endif
-}
-
-/* set the configured level, or with none configured adopt whatever the
- * light is at now (as left by the kernel, the light key or a previous run)
- * instead of forcing it */
-static unsigned int initial_backlight(int configured, unsigned int which) {
-	if(configured >= 0) {
-		if(which == G15_BACKLIGHT_LCD)
-			setLCDBrightness(configured);
-#if LIBG15_VERSION >= 1200
-		else
-			setKBBrightness(configured);
-#endif
-		return configured;
-	}
-#if LIBG15_VERSION >= 1202
-	{
-		unsigned int level;
-		int ret = (which == G15_BACKLIGHT_LCD) ? getLCDBrightness(&level) : getKBBrightness(&level);
-		if(ret == G15_NO_ERROR)
-			return level > G15_BRIGHTNESS_BRIGHT ? G15_BRIGHTNESS_BRIGHT : level;
-	}
-#endif
-	return G15_BRIGHTNESS_MEDIUM;	/* unknown - assume the old default */
 }
 
 static void *keyboard_watch_thread(void *lcdlist){
@@ -604,9 +581,9 @@ int main (int argc, char *argv[]) {
 		 * privilege drop below */
 		if(lcdlevel > G15_BRIGHTNESS_BRIGHT)
 			lcdlevel = G15_BRIGHTNESS_BRIGHT;
-		lcdlist->lcd_backlight_state = initial_backlight(lcdlevel >= 0 ? lcdlevel :
+		lcdlist->lcd_backlight_state = g15daemon_initial_backlight(lcdlevel >= 0 ? lcdlevel :
 			cfg_backlight_level(global_cfg, "LCD Backlight"), G15_BACKLIGHT_LCD);
-		lcdlist->kb_backlight_state = initial_backlight(
+		lcdlist->kb_backlight_state = g15daemon_initial_backlight(
 			cfg_backlight_level(global_cfg, "Keyboard Backlight"), G15_BACKLIGHT_KB);
 		lcdlist->screen_cfg=g15daemon_cfg_load_section(lcdlist,"Screen Priority");
 		if(!cycle_cmdline_override){
